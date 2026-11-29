@@ -55,3 +55,15 @@
 - [عبدالمجيد الذيابي، نايف الغضباني، شجاع الغضباني](https://abu3tbpp-cell.github.io/#ghadabin-poetry) — قصائد الغضابين
 - [ديار الغضابين](https://abu3tbpp-cell.github.io/#ghadabin-diyar) — وادي الرشا، الصالحية
 - [جمران ووادي جهام](https://abu3tbpp-cell.github.io/#ghadabin-heritage) — الغضابين والحزمان، الإبل والمزاين
+
+## صفحات مستقلة للأرشيف
+- [آل بن بلعوس](https://abu3tbpp-cell.github.io/bin-balous/)
+- [العميد بندر صالح بن بلعوس](https://abu3tbpp-cell.github.io/bandar-bin-balous/)
+- [محمد ناهض صالح بن بلعوس](https://abu3tbpp-cell.github.io/mohammed-bin-balous/)
+- [الأمير ذعار بن زقيع](https://abu3tbpp-cell.github.io/ibn-zuqai/)
+- [فرسان الغضابين](https://abu3tbpp-cell.github.io/ghadabin-knights/)
+- [قصائد الغضابين](https://abu3tbpp-cell.github.io/ghadabin-poetry/)
+- [أمراء وشيوخ الغضابين](https://abu3tbpp-cell.github.io/ghadabin-leaders/)
+- [ديار الغضابين](https://abu3tbpp-cell.github.io/ghadabin-diyar/)
+- [إنجازات الغضابين](https://abu3tbpp-cell.github.io/ghadabin-achievements/)
+- [أرشيف الغضابين](https://abu3tbpp-cell.github.io/ghadabin-archive/)
