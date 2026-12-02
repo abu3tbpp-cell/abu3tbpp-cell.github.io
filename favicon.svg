@@ -1,23 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d9a64f"/><stop offset="1" stop-color="#8d5b20"/></linearGradient>
- <radialGradient id="bg"><stop stop-color="#30271e"/><stop offset="1" stop-color="#090909"/></radialGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+ <radialGradient id="night" cx="50%" cy="34%" r="75%"><stop stop-color="#233247"/><stop offset=".58" stop-color="#101923"/><stop offset="1" stop-color="#05090f"/></radialGradient>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2c8"/><stop offset=".25" stop-color="#e9c77f"/><stop offset=".58" stop-color="#a97736"/><stop offset=".82" stop-color="#f7dfa5"/><stop offset="1" stop-color="#805322"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
 </defs>
-<rect width="512" height="512" rx="92" fill="url(#bg)"/>
-<rect x="15" y="15" width="482" height="482" rx="78" fill="none" stroke="url(#gold)" stroke-width="10"/>
-<rect x="32" y="32" width="448" height="448" rx="66" fill="none" stroke="#a97835" stroke-opacity=".55" stroke-width="2"/>
-<g fill="none" stroke="#000" stroke-width="27" stroke-linecap="round" stroke-linejoin="round" opacity=".7" filter="url(#shadow)">
-<path d="M256 302V119 M256 143Q194 72 116 112 M256 143Q318 72 396 112 M256 160Q176 125 137 184 M256 160Q336 125 375 184 M256 169Q207 163 187 220 M256 169Q305 163 325 220"/>
-<path d="M110 286L396 392 M402 286L116 392"/>
+<rect width="512" height="512" rx="84" fill="url(#night)"/>
+<rect x="12" y="12" width="488" height="488" rx="76" fill="none" stroke="url(#metal)" stroke-width="8"/>
+<rect x="25" y="25" width="462" height="462" rx="66" fill="none" stroke="#d6b16c" stroke-opacity=".48" stroke-width="2"/>
+<circle cx="256" cy="226" r="174" fill="none" stroke="url(#metal)" stroke-width="5"/>
+<circle cx="256" cy="226" r="161" fill="none" stroke="#d6b16c" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 10"/>
+<path d="M256 55l8 15 17 3-12 12 3 17-16-8-16 8 3-17-12-12 17-3z" fill="url(#metal)"/>
+<g fill="url(#metal)">
+ <circle cx="116" cy="226" r="5"/><circle cx="396" cy="226" r="5"/>
+ <path d="M256 78l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>
 </g>
-<g fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
-<path d="M256 302V119 M256 143Q194 72 116 112 M256 143Q318 72 396 112 M256 160Q176 125 137 184 M256 160Q336 125 375 184 M256 169Q207 163 187 220 M256 169Q305 163 325 220"/>
-<path d="M256 300Q242 281 256 263Q270 281 256 300Z" fill="url(#gold)"/>
-<path d="M110 286L396 392 M402 286L116 392" stroke-width="19"/>
-<path d="M102 283L77 265 M105 289L83 310 M410 283L435 265 M407 289L429 310" stroke-width="13"/>
-<path d="M381 386Q400 405 419 385 M131 386Q112 405 93 385" stroke-width="15"/>
+<g fill="none" stroke="#000" stroke-width="25" stroke-linecap="round" stroke-linejoin="round" opacity=".7" filter="url(#glow)">
+ <path d="M256 274V147 M256 159Q202 104 145 137 M256 159Q310 104 367 137 M256 177Q187 151 160 199 M256 177Q325 151 352 199 M256 184Q216 178 197 222 M256 184Q296 178 315 222"/>
+ <path d="M133 274L378 365 M379 274L134 365"/>
 </g>
-<path d="M256 316V344" stroke="url(#gold)" stroke-width="12" stroke-linecap="round"/>
-<text x="256" y="440" text-anchor="middle" font-family="serif" font-size="48" font-weight="bold" fill="url(#gold)">آل بلعوس</text>
+<g fill="none" stroke="url(#metal)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M256 274V147 M256 159Q202 104 145 137 M256 159Q310 104 367 137 M256 177Q187 151 160 199 M256 177Q325 151 352 199 M256 184Q216 178 197 222 M256 184Q296 178 315 222"/>
+ <path d="M256 273Q240 253 256 235Q272 253 256 273Z" fill="url(#metal)"/>
+ <path d="M133 274L378 365 M379 274L134 365" stroke-width="17"/>
+ <path d="M126 270l-22-19m27 29-25 16m278-26 22-19m-27 29 25 16" stroke-width="10"/>
+ <path d="M359 358q22 22 43 1m-249-1q-22 22-43 1" stroke-width="12"/>
+</g>
+<path d="M256 286v25" stroke="url(#metal)" stroke-width="9" stroke-linecap="round"/>
+<path d="M86 397H426" stroke="url(#metal)" stroke-width="3"/>
+<path d="M112 386h288v73H112z" rx="8" fill="#0b111a" stroke="url(#metal)" stroke-width="3"/>
+<text x="256" y="435" text-anchor="middle" direction="rtl" font-family="serif" font-size="43" font-weight="bold" fill="url(#metal)">آل بلعوس</text>
+<path d="M72 72l28 0 0 5-23 0 0 23h-5zM440 72h-28v5h23v23h5zM72 440v-28h5v23h23v5zM440 440h-28v-5h23v-23h5z" fill="url(#metal)"/>
 </svg>
