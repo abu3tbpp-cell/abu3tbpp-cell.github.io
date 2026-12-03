@@ -30,5 +30,5 @@ Allow: /
 User-agent: Applebot
 Allow: /
 
-Sitemap: https://abu3tbpp-cell.github.io/sitemap.xml
-Sitemap: https://abu3tbpp-cell.github.io/sitemap-images.xml
+Sitemap: https://bl3os.com/sitemap.xml
+Sitemap: https://bl3os.com/sitemap-images.xml
