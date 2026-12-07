@@ -51,7 +51,6 @@ code{font-size:.9em}
 <nav aria-label="التنقل">
   <a href="/">الرئيسية</a>
   <a href="/identity/">الكيان</a>
-  <a href="/digital-identity-audit/">التدقيق</a>
   <a href="/en/identity/" hreflang="en">English</a>
 </nav>
 <h1>تقرير تدقيق وإعادة بناء الهوية الرقمية</h1>
@@ -119,13 +118,13 @@ code{font-size:.9em}
 <section>
   <h2>3) الإصلاحات المنفذة على GitHub Pages (هذا الفرع)</h2>
   <ul>
-    <li>إنشاء <a href="/identity/">/identity/</a> و <a href="/en/identity/">/en/identity/</a> كبطاقة كيان مع فصل صريح.</li>
-    <li>إنشاء <a href="/en/mohammed-bin-balous/">سيرة إنجليزية</a>.</li>
-    <li>استعادة <a href="/bin-balous/">/bin-balous/</a> ومسارات الأرشيف المفهرسة سابقاً كصفحات عامة مختصرة.</li>
+    <li>إنشاء /identity/ و /en/identity/ كبطاقة كيان مع فصل صريح.</li>
+    <li>إنشاء سيرة إنجليزية /en/mohammed-bin-balous/.</li>
+    <li>PLACEHOLDER ومسارات الأرشيف المفهرسة سابقاً كصفحات عامة مختصرة.</li>
     <li>تحديث Person Schema بـ disambiguatingDescription وnationality وknowsAbout وImageObject ومعرف ثابت <code dir="ltr">https://bl3os.com/#person</code>.</li>
     <li>إزالة الأسماء الملتبسة من alternateName (مثل محمد ناهض العتيبي بدون بن بلعوس).</li>
-    <li>نشر <a href="/entity.json">entity.json</a> و <a href="/.well-known/person.json">.well-known/person.json</a> و <a href="/humans.txt">humans.txt</a>.</li>
-    <li>تحديث Image Sitemap بعناوين/تعليقات، وsitemap موحّد، وllms.txt، وقوالب تصحيح المنصات.</li>
+    <li>نشر entity.json و .well-known/person.json و humans.txt.</li>
+    <li>تحديث Image Sitemap وsitemap وllms.txt؛ وقوالب التصحيح محفوظة داخلياً في <code>_private-ops</code> وغير منشورة.</li>
   </ul>
 </section>
 
@@ -134,9 +133,9 @@ code{font-size:.9em}
   <ol>
     <li><strong>X @c2shm7:</strong> تغيير اسم العرض إلى «محمد ناهض صالح بن بلعوس العتيبي» أو «محمد بن بلعوس | BL3OS»، والإبقاء على رابط https://bl3os.com، وتثبيت الصورة الشخصية المطابقة لـ portrait-640.</li>
     <li><strong>Instagram / TikTok / Snapchat / YouTube:</strong> توحيد الاسم الظاهر + bio + رابط الموقع + الصورة.</li>
-    <li><strong>Google Search Console:</strong> طلب فهرسة / و /identity/ و /mohammed-bin-balous/ و /bin-balous/ و sitemap، واستخدام Removals فقط إن لزم لنتائج مضللة خارج ملكيتك.</li>
+    <li><strong>Google Search Console:</strong> طلب فهرسة / و /identity/ و /mohammed-bin-balous/ و sitemap، واستخدام Removals فقط إن لزم لنتائج مضللة خارج ملكيتك.</li>
     <li><strong>Bing Webmaster Tools:</strong> التحقق من النطاق وإرسال sitemap وإعادة الزحف.</li>
-    <li><strong>طلبات تصحيح AI:</strong> استخدام القوالب في <a href="/correction-requests/">/correction-requests/</a>.</li>
+    <li><strong>طلبات تصحيح AI:</strong> استخدام القوالب في .</li>
   </ol>
 </section>
 
@@ -170,7 +169,7 @@ code{font-size:.9em}
     <thead><tr><th>البند</th><th>قبل</th><th>بعد (هذا الفرع)</th></tr></thead>
     <tbody>
       <tr><td>بطاقة كيان مستقلة</td><td>غير موجودة كصفحة مستقلة</td><td>/identity/ + /en/identity/</td></tr>
-      <tr><td>مسارات أرشيف مفهرسة</td><td>404</td><td>صفحات عامة مستعادة ومربوطة بالكيان</td></tr>
+      <tr><td>مسارات أرشيف مفهرسة</td><td>404 بعد الإزالة المتعمدة</td><td>تبقى غير منشورة + Removals عند الحاجة</td></tr>
       <tr><td>alternateName الملتبس</td><td>يتضمن محمد ناهض العتيبي</td><td>أُزيل؛ بقيت الصيغ المميزة ببن بلعوس/BL3OS</td></tr>
       <tr><td>entity.json / humans.txt</td><td>غير موجودين</td><td>منشوران</td></tr>
       <tr><td>مقتطف Google القديم</td><td>Lifestyle &amp; Vlogs</td><td>المصدر الحي مصحح؛ التحديث في SERP يعتمد على إعادة الزحف</td></tr>

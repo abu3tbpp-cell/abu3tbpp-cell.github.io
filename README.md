@@ -5,7 +5,6 @@
 ## الكيان الرسمي
 - [بطاقة الكيان](https://bl3os.com/identity/)
 - [entity.json](https://bl3os.com/entity.json)
-- [تقرير التدقيق](https://bl3os.com/digital-identity-audit/)
 
 ## الحسابات
 - X: https://x.com/c2shm7
