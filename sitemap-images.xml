@@ -4,34 +4,16 @@
     <image:image><image:loc>https://bl3os.com/media-opt/cover-1600.webp</image:loc></image:image>
     <image:image><image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc></image:image>
     <image:image><image:loc>https://bl3os.com/og-image.jpg</image:loc></image:image>
+    <image:image><image:loc>https://bl3os.com/media-opt/nahed-clean-800.webp</image:loc></image:image>
   </url>
   <url><loc>https://bl3os.com/en/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/portrait-alt-640.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/media-opt/family-cover.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/media-opt/ghadabin-cover.webp</image:loc></image:image>
+    <image:image><image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc></image:image>
+    <image:image><image:loc>https://bl3os.com/media-opt/nahed-clean-800.webp</image:loc></image:image>
   </url>
   <url><loc>https://bl3os.com/mohammed-bin-balous/</loc><lastmod>2026-12-07</lastmod>
     <image:image><image:loc>https://bl3os.com/media-opt/portrait-alt-640.webp</image:loc></image:image>
   </url>
-  <url><loc>https://bl3os.com/ghadabin/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/ghadabin-cover.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://bl3os.com/ibn-zuqai/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/ghadabin-cover.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://bl3os.com/ghadabin-knights/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/IMG_5861.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://bl3os.com/bin-balous/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/family-cover.webp</image:loc></image:image>
-  </url>
   <url><loc>https://bl3os.com/nahed-bin-balous/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/nahed.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://bl3os.com/saleh-bin-balous/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/saleh.webp</image:loc></image:image>
-  </url>
-  <url><loc>https://bl3os.com/thamer-bin-sultan/</loc><lastmod>2026-12-07</lastmod>
-    <image:image><image:loc>https://bl3os.com/media-opt/5605.webp</image:loc></image:image>
+    <image:image><image:loc>https://bl3os.com/media-opt/nahed-clean-800.webp</image:loc></image:image>
   </url>
 </urlset>
