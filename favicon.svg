@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<rect width="512" height="512" rx="64" fill="#111a16"/>
-<path d="M42 42H470V470H42Z" fill="none" stroke="#78877c" stroke-width="5"/>
-<g fill="none" stroke="#d5ddd4" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
-<path d="M256 288V104 M256 137Q203 89 151 120 M256 137Q309 89 361 120 M256 158Q191 135 160 181 M256 158Q321 135 352 181 M256 172Q216 166 190 207 M256 172Q296 166 322 207"/>
-<path d="M126 270L386 365 M386 270L126 365" stroke-width="18"/>
-<path d="M117 266l-23-18m29 28-25 18m298-28 23-18m-29 28 25 18" stroke-width="10"/>
-</g>
-<path d="M256 286Q239 264 256 244Q273 264 256 286Z" fill="#9cae9f"/>
-<path d="M256 293V319" stroke="#d5ddd4" stroke-width="10" stroke-linecap="round"/>
-<rect x="80" y="389" width="352" height="64" rx="5" fill="#111a16"/>
-<text x="256" y="433" text-anchor="middle" direction="rtl" font-family="serif" font-size="43" font-weight="bold" fill="#edf0e9">آل بلعوس</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BL3OS">
+  <rect width="64" height="64" rx="12" fill="#071321"/>
+  <rect x="4" y="4" width="56" height="56" rx="10" fill="#101f32" stroke="#28465d"/>
+  <text x="32" y="40" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#8dd9ff">B</text>
 </svg>
