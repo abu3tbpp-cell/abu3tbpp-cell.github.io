@@ -1,4 +1,4 @@
-# Official website of Mohammed Nahed Bin Balous Al Otaibi (BL3OS)
+# Official website of Mohammed Nahed Saleh Bin Balous Al-Otaibi (BL3OS)
 User-agent: *
 Allow: /
 
