@@ -1,1 +1,30 @@
-{"name":"محمد ناهض صالح بن بلعوس العتيبي","short_name":"محمد بن بلعوس","description":"الموقع الرسمي لمحمد ناهض بن بلعوس العتيبي — مختص في السلامة والصحة المهنية","lang":"ar","dir":"rtl","start_url":"/","scope":"/","display":"standalone","background_color":"#211810","theme_color":"#211810","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"},{"src":"/apple-touch-icon.png","sizes":"180x180","type":"image/png"},{"src":"/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"}]}
+{
+  "name": "محمد ناهض صالح بن بلعوس العتيبي",
+  "short_name": "محمد بن بلعوس",
+  "description": "الموقع الرسمي لمحمد ناهض بن بلعوس العتيبي — مختص في السلامة والصحة المهنية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#071321",
+  "theme_color": "#071321",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
