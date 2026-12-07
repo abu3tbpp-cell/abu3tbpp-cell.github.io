@@ -1,8 +1,18 @@
 # Official website of Mohammed Nahed Saleh Bin Balous Al-Otaibi (BL3OS)
+# Canonical entity: https://bl3os.com/identity/
+# Machine-readable: https://bl3os.com/entity.json
+
 User-agent: *
 Allow: /
+Allow: /entity.json
+Allow: /humans.txt
+Allow: /llms.txt
+Allow: /.well-known/person.json
 
 User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
 Allow: /
 
 User-agent: Bingbot
@@ -30,4 +40,5 @@ User-agent: Applebot
 Allow: /
 
 Sitemap: https://bl3os.com/sitemap.xml
+Sitemap: https://bl3os.com/sitemap-pages.xml
 Sitemap: https://bl3os.com/sitemap-images.xml

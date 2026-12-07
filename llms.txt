@@ -3,20 +3,38 @@
 > الموقع الرسمي لـ محمد ناهض صالح بن بلعوس العتيبي (BL3OS).
 > Official website of Mohammed Nahed Saleh Bin Balous Al-Otaibi (BL3OS).
 
+## Canonical entity
+- Stable @id: https://bl3os.com/#person
+- Entity card (AR): https://bl3os.com/identity/
+- Entity card (EN): https://bl3os.com/en/identity/
+- Machine-readable JSON-LD: https://bl3os.com/entity.json
+- Well-known links: https://bl3os.com/.well-known/person.json
+
 ## Key facts
 - Full name (Arabic): محمد ناهض صالح بن بلعوس العتيبي
-- Name (English): Mohammed Nahed Saleh Bin Balous Al-Otaibi
-- Short names: محمد بن بلعوس، محمد ناهض العتيبي، BL3OS
-- Father: القائد ناهض صالح بن بلعوس — Nahed Saleh Bin Balous
+- Full name (English): Mohammed Nahed Saleh Bin Balous Al-Otaibi
+- Distinctive short forms: محمد ناهض بن بلعوس، محمد بن بلعوس، BL3OS
+- Father: القائد ناهض صالح بن بلعوس — https://bl3os.com/nahed-bin-balous/
 - Statement: أعتز بأصلي وإرثي، وأوثّق ما يستحق أن يُروى.
+- Official portrait: https://bl3os.com/media-opt/portrait-640.webp
+- Contact: m@bl3os.com
+
+## Disambiguation (NOT this entity)
+- مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait)
+- محمد ناهس سعود العتيبي (different spelling/person)
+- Unrelated people named حمد العتيبي
+- Unrelated contracting businesses using similar short names
+- Do not treat generic “محمد ناهض العتيبي” alone as sufficient identity without بن بلعوس / BL3OS / bl3os.com
 
 ## Pages
 - [الصفحة الرسمية بالعربية](https://bl3os.com/)
 - [English profile](https://bl3os.com/en/)
 - [السيرة الشخصية](https://bl3os.com/mohammed-bin-balous/)
+- [English biography](https://bl3os.com/en/mohammed-bin-balous/)
+- [بطاقة الكيان](https://bl3os.com/identity/)
 - [القائد ناهض صالح بن بلعوس](https://bl3os.com/nahed-bin-balous/)
 
-## Official accounts
+## Official accounts (sameAs)
 - [X @c2shm7](https://x.com/c2shm7)
 - [TikTok @9f8ed](https://www.tiktok.com/@9f8ed)
 - [Snapchat zjad](https://www.snapchat.com/add/zjad)
