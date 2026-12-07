@@ -1,0 +1,40 @@
+{
+  "subject": "https://bl3os.com/",
+  "aliases": [
+    "https://bl3os.com/identity/",
+    "https://bl3os.com/mohammed-bin-balous/",
+    "https://bl3os.com/entity.json",
+    "https://bl3os.com/en/"
+  ],
+  "links": [
+    {
+      "rel": "http://webfinger.net/rel/profile-page",
+      "href": "https://bl3os.com/identity/"
+    },
+    {
+      "rel": "http://schema.org/Person",
+      "href": "https://bl3os.com/entity.json",
+      "type": "application/ld+json"
+    },
+    {
+      "rel": "me",
+      "href": "https://x.com/c2shm7"
+    },
+    {
+      "rel": "me",
+      "href": "https://www.instagram.com/ap3d/"
+    },
+    {
+      "rel": "me",
+      "href": "https://www.tiktok.com/@9f8ed"
+    },
+    {
+      "rel": "me",
+      "href": "https://www.youtube.com/@Shamzaygh"
+    },
+    {
+      "rel": "me",
+      "href": "https://www.snapchat.com/add/zjad"
+    }
+  ]
+}

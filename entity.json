@@ -1,0 +1,98 @@
+{
+  "@type": "Person",
+  "@id": "https://bl3os.com/#person",
+  "name": "محمد ناهض صالح بن بلعوس العتيبي",
+  "alternateName": [
+    "محمد ناهض بن بلعوس العتيبي",
+    "محمد ناهض صالح بن بلعوس",
+    "محمد بن بلعوس",
+    "محمد ناهض بن بلعوس",
+    "محمد بن بلعوس العتيبي",
+    "Mohammed Nahed Saleh Bin Balous Al-Otaibi",
+    "Mohammed Nahed Bin Balous Al Otaibi",
+    "Mohammed Nahed Saleh Bin Balous Al Otaibi",
+    "BL3OS"
+  ],
+  "disambiguatingDescription": "الشخص الرسمي خلف موقع bl3os.com وعلامة BL3OS؛ من آل بلعوس الغضابين من عتيبة في المملكة العربية السعودية. ليس مدرسة محمد ناهض العتيبي في الكويت، وليس محمد ناهس سعود العتيبي، وليس شخصيات أخرى باسم حمد العتيبي.",
+  "givenName": "محمد",
+  "additionalName": "ناهض صالح",
+  "familyName": "بن بلعوس العتيبي",
+  "url": "https://bl3os.com/",
+  "mainEntityOfPage": "https://bl3os.com/identity/",
+  "email": "mailto:m@bl3os.com",
+  "image": {
+    "@type": "ImageObject",
+    "@id": "https://bl3os.com/#person-image",
+    "contentUrl": "https://bl3os.com/media-opt/portrait-640.webp",
+    "url": "https://bl3os.com/media-opt/portrait-640.webp",
+    "caption": "محمد ناهض صالح بن بلعوس العتيبي — الصورة الرسمية",
+    "name": "محمد ناهض صالح بن بلعوس العتيبي",
+    "encodingFormat": "image/webp",
+    "width": 640,
+    "height": 640,
+    "representativeOfPage": true,
+    "creditText": "BL3OS",
+    "creator": {
+      "@id": "https://bl3os.com/#person"
+    }
+  },
+  "description": "محمد ناهض صالح بن بلعوس العتيبي (BL3OS) — أعتز بأصلي وإرثي، وأوثّق ما يستحق أن يُروى.",
+  "nationality": {
+    "@type": "Country",
+    "name": "Saudi Arabia"
+  },
+  "homeLocation": {
+    "@type": "Place",
+    "name": "Saudi Arabia",
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "SA"
+    }
+  },
+  "knowsAbout": [
+    "آل بلعوس",
+    "الغضابين من عتيبة",
+    "التوثيق العائلي",
+    "التراث",
+    "الفروسية",
+    "تاريخ القبائل"
+  ],
+  "knowsLanguage": [
+    {
+      "@type": "Language",
+      "name": "Arabic"
+    },
+    {
+      "@type": "Language",
+      "name": "English"
+    }
+  ],
+  "parent": {
+    "@id": "https://bl3os.com/#father"
+  },
+  "sameAs": [
+    "https://x.com/c2shm7",
+    "https://www.snapchat.com/add/zjad",
+    "https://www.instagram.com/ap3d/",
+    "https://www.tiktok.com/@9f8ed",
+    "https://www.youtube.com/@Shamzaygh",
+    "https://bl3os.com/identity/",
+    "https://bl3os.com/mohammed-bin-balous/",
+    "https://bl3os.com/en/",
+    "https://bl3os.com/entity.json"
+  ],
+  "identifier": [
+    {
+      "@type": "PropertyValue",
+      "name": "Official website",
+      "propertyID": "website",
+      "value": "https://bl3os.com/"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Brand",
+      "propertyID": "brand",
+      "value": "BL3OS"
+    }
+  ]
+}
