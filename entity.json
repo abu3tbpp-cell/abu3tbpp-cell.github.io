@@ -1,4 +1,5 @@
 {
+  "@context": "https://schema.org",
   "@type": "Person",
   "@id": "https://bl3os.com/#person",
   "name": "محمد ناهض صالح بن بلعوس العتيبي",
