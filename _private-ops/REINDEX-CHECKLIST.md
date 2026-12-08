@@ -44,3 +44,9 @@
 
 ## 5) قوالب AI
 انظر `_private-ops/correction-requests/index.html`
+
+## 6) IndexNow (Bing/Yandex-compatible) — agent-assisted
+- Key file: https://bl3os.com/4cb5f0607c6744a7b143bff65a39a2f9.txt
+- Submit via POST https://api.indexnow.org/indexnow after Pages deploy of this key.
+- This is a crawl hint only — not proof of Google indexing.
+
