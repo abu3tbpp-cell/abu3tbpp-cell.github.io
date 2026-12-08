@@ -89,4 +89,37 @@
       <image:caption>صورة القائد ناهض صالح بن بلعوس والد محمد ناهض صالح بن بلعوس العتيبي</image:caption>
     </image:image>
   </url>
+  <url>
+    <loc>https://bl3os.com/media-kit/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <image:image>
+      <image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc>
+      <image:title>Media Kit portrait — محمد ناهض صالح بن بلعوس العتيبي</image:title>
+      <image:caption>Approved Media Kit portrait for BL3OS</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/og-image.jpg</image:loc>
+      <image:title>Media Kit OG image — BL3OS</image:title>
+      <image:caption>Official Open Graph image for press use</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/media/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <image:image>
+      <image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc>
+      <image:title>أرشيف الوسائط — الصورة الرسمية</image:title>
+      <image:caption>Official archive portrait</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/media-opt/portrait-alt-640.webp</image:loc>
+      <image:title>أرشيف الوسائط — صورة بديلة</image:title>
+      <image:caption>Alternate archive portrait</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/media-opt/cover-atmosphere-1600.webp</image:loc>
+      <image:title>أرشيف الوسائط — الغلاف</image:title>
+      <image:caption>Official cover image in media archive</image:caption>
+    </image:image>
+  </url>
 </urlset>

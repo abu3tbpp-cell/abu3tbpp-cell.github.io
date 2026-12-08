@@ -9,6 +9,10 @@
 - Entity card (EN): https://bl3os.com/en/identity/
 - Machine-readable JSON-LD: https://bl3os.com/entity.json
 - Well-known links: https://bl3os.com/.well-known/person.json
+- Media Kit: https://bl3os.com/media-kit/
+- Press hub: https://bl3os.com/press/
+- Media archive: https://bl3os.com/media/
+- Contact: https://bl3os.com/contact/
 
 ## Key facts
 - Full name (Arabic): محمد ناهض صالح بن بلعوس العتيبي
@@ -17,28 +21,19 @@
 - Preferred English short form: Mohammed Nahed Bin Balous Al Otaibi
 - Brand: BL3OS
 - Nationality: Saudi Arabia
-- Residence: Riyadh, Saudi Arabia
+- Residence city/country: Riyadh, Saudi Arabia (no street-level home address published)
 - Father: القائد ناهض صالح بن بلعوس — https://bl3os.com/nahed-bin-balous/
 - Statement: أعتز بأصلي وإرثي، وأوثّق ما يستحق أن يُروى.
 - Official portrait: https://bl3os.com/media-opt/portrait-640.webp
 - Contact: m@bl3os.com
 
 ## Disambiguation (NOT this entity)
-- مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait school using the short name) — educational organization, not this person
-- محمد ناهس سعود العتيبي (different spelling/person: ناهس ≠ ناهض)
+- مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait school using the short name)
+- محمد ناهس سعود العتيبي (ناهس ≠ ناهض)
 - Unrelated people named حمد العتيبي
 - Unrelated contracting businesses using similar short names
-- Do not treat generic “محمد ناهض العتيبي” alone as sufficient identity without بن بلعوس / BL3OS / bl3os.com
-- Do not claim search-engine indexing success without evidence from Google Search Console and Bing Webmaster Tools
-
-## Pages
-- [الصفحة الرسمية بالعربية](https://bl3os.com/)
-- [English profile](https://bl3os.com/en/)
-- [السيرة الشخصية](https://bl3os.com/mohammed-bin-balous/)
-- [English biography](https://bl3os.com/en/mohammed-bin-balous/)
-- [بطاقة الكيان](https://bl3os.com/identity/)
-- [Official entity (EN)](https://bl3os.com/en/identity/)
-- [القائد ناهض صالح بن بلعوس](https://bl3os.com/nahed-bin-balous/)
+- Do not treat “محمد ناهض العتيبي” alone as this entity without بن بلعوس / BL3OS / bl3os.com
+- Do not invent interviews, awards, press coverage, or Knowledge Panel status
 
 ## Official accounts (sameAs)
 - [X @c2shm7](https://x.com/c2shm7)
@@ -46,3 +41,8 @@
 - [Snapchat zjad](https://www.snapchat.com/add/zjad)
 - [Instagram @ap3d](https://www.instagram.com/ap3d/)
 - [YouTube @Shamzaygh](https://www.youtube.com/@Shamzaygh)
+
+## Image rights
+- License reference: https://bl3os.com/media-kit/#usage-rights
+- Credit: bl3os.com / BL3OS
+- Acquire license / permissions: https://bl3os.com/contact/
