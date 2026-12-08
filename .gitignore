@@ -1,0 +1,27 @@
+# Private operations — never publish on GitHub Pages / bl3os.com
+# (Agent executive files live outside this repo in Cursor private store.)
+_private-ops/
+_private-family/
+_archive-unused/
+_private/
+private/
+ops/
+executive/
+bl3os-executive/
+.admin/
+.internal/
+
+# Secrets and local credentials
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*secret*
+
+# Local OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

@@ -38,10 +38,22 @@ Allow: /saad-bin-balous/
 Allow: /4cb5f0607c6744a7b143bff65a39a2f9.txt
 Allow: /cafc696604a94429860074bbb949f121.txt
 
-# Unpublished paths (must remain absent from the publish tree; .nojekyll does NOT hide _* dirs)
+# Unpublished / private-ops paths (must remain absent from the publish tree;
+# .nojekyll does NOT hide _* dirs — never re-add these folders to the repo)
 Disallow: /_private-ops/
 Disallow: /_private-family/
 Disallow: /_archive-unused/
+Disallow: /_private/
+Disallow: /private/
+Disallow: /ops/
+Disallow: /executive/
+Disallow: /admin/
+Disallow: /dashboard/
+Disallow: /bl3os-executive/
+Disallow: /internal/
+Disallow: /plans/
+Disallow: /digital-identity-audit/
+Disallow: /correction-requests/
 
 User-agent: Googlebot
 Allow: /
