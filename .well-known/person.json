@@ -12,7 +12,10 @@
     "https://bl3os.com/entity.json",
     "https://bl3os.com/en/",
     "https://bl3os.com/as-salihiya/",
-    "https://bl3os.com/majlis-saleh-bin-balous/"
+    "https://bl3os.com/majlis-saleh-bin-balous/",
+    "https://bl3os.com/image-rights/",
+    "https://bl3os.com/en/image-rights/",
+    "https://bl3os.com/saad-bin-balous/"
   ],
   "links": [
     {
@@ -53,6 +56,11 @@
     {
       "rel": "me",
       "href": "https://www.snapchat.com/add/zjad"
+    },
+    {
+      "rel": "license",
+      "href": "https://bl3os.com/image-rights/",
+      "type": "text/html"
     }
   ],
   "properties": {
@@ -73,6 +81,7 @@
       "مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait)",
       "محمد ناهس سعود العتيبي",
       "Unrelated persons named حمد العتيبي"
-    ]
+    ],
+    "image_rights": "https://bl3os.com/image-rights/"
   }
 }
