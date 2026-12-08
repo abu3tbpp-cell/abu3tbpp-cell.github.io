@@ -26,6 +26,11 @@ Allow: /en/media/
 Allow: /contact/
 Allow: /en/contact/
 
+# Unpublished paths (must remain absent from the publish tree; .nojekyll does NOT hide _* dirs)
+Disallow: /_private-ops/
+Disallow: /_private-family/
+Disallow: /_archive-unused/
+
 User-agent: Googlebot
 Allow: /
 
