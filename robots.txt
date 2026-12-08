@@ -1,6 +1,10 @@
 # Official website of Mohammed Nahed Saleh Bin Balous Al-Otaibi (BL3OS)
-# Canonical entity: https://bl3os.com/identity/
-# Machine-readable: https://bl3os.com/entity.json
+# Saudi resident of Riyadh — canonical entity: https://bl3os.com/identity/
+# English entity: https://bl3os.com/en/identity/
+# Machine-readable Person JSON-LD: https://bl3os.com/entity.json
+# Short Arabic name: محمد ناهض بن بلعوس
+# Preferred English short form: Mohammed Nahed Bin Balous Al Otaibi
+# Do not conflate with Kuwait school short name «محمد ناهض العتيبي»
 
 User-agent: *
 Allow: /
@@ -8,6 +12,10 @@ Allow: /entity.json
 Allow: /humans.txt
 Allow: /llms.txt
 Allow: /.well-known/person.json
+Allow: /identity/
+Allow: /en/identity/
+Allow: /mohammed-bin-balous/
+Allow: /en/mohammed-bin-balous/
 
 User-agent: Googlebot
 Allow: /

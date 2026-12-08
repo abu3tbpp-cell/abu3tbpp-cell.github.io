@@ -1,7 +1,7 @@
 # محمد ناهض صالح بن بلعوس العتيبي — Mohammed Nahed Saleh Bin Balous Al-Otaibi
 
-> الموقع الرسمي لـ محمد ناهض صالح بن بلعوس العتيبي (BL3OS).
-> Official website of Mohammed Nahed Saleh Bin Balous Al-Otaibi (BL3OS).
+> الموقع الرسمي لـ محمد ناهض صالح بن بلعوس العتيبي (BL3OS)، سعودي مقيم في الرياض.
+> Official website of Mohammed Nahed Saleh Bin Balous Al-Otaibi (BL3OS), a Saudi resident of Riyadh.
 
 ## Canonical entity
 - Stable @id: https://bl3os.com/#person
@@ -12,19 +12,24 @@
 
 ## Key facts
 - Full name (Arabic): محمد ناهض صالح بن بلعوس العتيبي
+- Short Arabic name: محمد ناهض بن بلعوس
 - Full name (English): Mohammed Nahed Saleh Bin Balous Al-Otaibi
-- Distinctive short forms: محمد ناهض بن بلعوس، محمد بن بلعوس، BL3OS
+- Preferred English short form: Mohammed Nahed Bin Balous Al Otaibi
+- Brand: BL3OS
+- Nationality: Saudi Arabia
+- Residence: Riyadh, Saudi Arabia
 - Father: القائد ناهض صالح بن بلعوس — https://bl3os.com/nahed-bin-balous/
 - Statement: أعتز بأصلي وإرثي، وأوثّق ما يستحق أن يُروى.
 - Official portrait: https://bl3os.com/media-opt/portrait-640.webp
 - Contact: m@bl3os.com
 
 ## Disambiguation (NOT this entity)
-- مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait)
-- محمد ناهس سعود العتيبي (different spelling/person)
+- مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait school using the short name) — educational organization, not this person
+- محمد ناهس سعود العتيبي (different spelling/person: ناهس ≠ ناهض)
 - Unrelated people named حمد العتيبي
 - Unrelated contracting businesses using similar short names
 - Do not treat generic “محمد ناهض العتيبي” alone as sufficient identity without بن بلعوس / BL3OS / bl3os.com
+- Do not claim search-engine indexing success without evidence from Google Search Console and Bing Webmaster Tools
 
 ## Pages
 - [الصفحة الرسمية بالعربية](https://bl3os.com/)
@@ -32,6 +37,7 @@
 - [السيرة الشخصية](https://bl3os.com/mohammed-bin-balous/)
 - [English biography](https://bl3os.com/en/mohammed-bin-balous/)
 - [بطاقة الكيان](https://bl3os.com/identity/)
+- [Official entity (EN)](https://bl3os.com/en/identity/)
 - [القائد ناهض صالح بن بلعوس](https://bl3os.com/nahed-bin-balous/)
 
 ## Official accounts (sameAs)

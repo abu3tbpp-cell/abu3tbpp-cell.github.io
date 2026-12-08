@@ -2,6 +2,11 @@
 
 هذه المادة تشغيلية داخل `_private-ops` وغير منشورة على GitHub Pages.
 
+## 0) ملاحظة تحقق (2026-12-08 Asia/Riyadh)
+- الفصل المعتمد: مدرسة محمد ناهض العتيبي في الكويت + أي استخدام للاسم المختصر بدون بن بلعوس/BL3OS.
+- **ممنوع** ذكر أي متوفّى كويتي أو تواريخ وفاة لأسماء متشابهة في صفحات/بيانات الهوية (لمنع الربط الخاطئ).
+- فهرسة Google لـ `/identity/` كانت ضعيفة/غير ظاهرة ببحث `site:` وقت التحقق السابق؛ لا تدّعِ نجاح الفهرسة دون دليل من Search Console وBing Webmaster.
+
 ## 1) Google Search Console — URL Inspection + Request Indexing
 اطلب فهرسة:
 - https://bl3os.com/
@@ -11,6 +16,8 @@
 - https://bl3os.com/en/identity/
 - https://bl3os.com/en/mohammed-bin-balous/
 - https://bl3os.com/entity.json
+- https://bl3os.com/llms.txt
+- https://bl3os.com/.well-known/person.json
 - https://bl3os.com/sitemap.xml
 - https://bl3os.com/sitemap-pages.xml
 - https://bl3os.com/sitemap-images.xml
