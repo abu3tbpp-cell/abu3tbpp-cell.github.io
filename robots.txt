@@ -25,6 +25,15 @@ Allow: /media/
 Allow: /en/media/
 Allow: /contact/
 Allow: /en/contact/
+Allow: /as-salihiya/
+Allow: /majlis-saleh-bin-balous/
+Allow: /ghadabin/
+Allow: /ghadabin-diyar/
+Allow: /nahed-bin-balous/
+
+# IndexNow key files (Bing/Yandex/etc.) — content equals filename stem
+Allow: /4cb5f0607c6744a7b143bff65a39a2f9.txt
+Allow: /cafc696604a94429860074bbb949f121.txt
 
 # Unpublished paths (must remain absent from the publish tree; .nojekyll does NOT hide _* dirs)
 Disallow: /_private-ops/
