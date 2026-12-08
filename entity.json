@@ -63,7 +63,11 @@
     "التراث",
     "الفروسية",
     "تاريخ القبائل",
-    "الهوية الرقمية"
+    "الهوية الرقمية",
+    "الصالحية",
+    "مجالس أبناء وأحفاد صالح بن بلعوس العتيبي",
+    "وادي الرشا",
+    "الغضابين من طلحة"
   ],
   "knowsLanguage": [
     {
@@ -95,7 +99,10 @@
     "https://bl3os.com/media-kit/",
     "https://bl3os.com/press/",
     "https://bl3os.com/media/",
-    "https://bl3os.com/contact/"
+    "https://bl3os.com/contact/",
+    "https://bl3os.com/as-salihiya/",
+    "https://bl3os.com/majlis-saleh-bin-balous/",
+    "https://maps.app.goo.gl/yfr6app32cAef8bu7"
   ],
   "identifier": [
     {
@@ -183,6 +190,18 @@
       "@id": "https://bl3os.com/contact/",
       "url": "https://bl3os.com/contact/",
       "name": "التواصل والإعلانات"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://bl3os.com/as-salihiya/",
+      "url": "https://bl3os.com/as-salihiya/",
+      "name": "الصالحية — ديار الغضابين من طلحة، من روق عتيبة"
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://bl3os.com/majlis-saleh-bin-balous/",
+      "url": "https://bl3os.com/majlis-saleh-bin-balous/",
+      "name": "مجالس أبناء وأحفاد صالح بن بلعوس العتيبي"
     }
   ]
 }
