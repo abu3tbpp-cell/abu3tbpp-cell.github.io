@@ -51,6 +51,7 @@
   ],
   "properties": {
     "name": "محمد ناهض صالح بن بلعوس العتيبي",
+    "short_name": "محمد ناهض بن بلعوس",
     "name_en": "Mohammed Nahed Bin Balous Al Otaibi",
     "also_known_as": [
       "محمد ناهض بن بلعوس",
@@ -62,7 +63,7 @@
     "brand": "BL3OS",
     "email": "m@bl3os.com",
     "not": [
-      "محمد ناهض العتيبي (Kuwait namesake / school short name)",
+      "مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait)",
       "محمد ناهس سعود العتيبي",
       "Unrelated persons named حمد العتيبي"
     ]

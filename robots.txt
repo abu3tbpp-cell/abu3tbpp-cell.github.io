@@ -2,8 +2,9 @@
 # Saudi resident of Riyadh — canonical entity: https://bl3os.com/identity/
 # English entity: https://bl3os.com/en/identity/
 # Machine-readable Person JSON-LD: https://bl3os.com/entity.json
+# Short Arabic name: محمد ناهض بن بلعوس
 # Preferred English short form: Mohammed Nahed Bin Balous Al Otaibi
-# Do not conflate with Kuwait school/namesake short form «محمد ناهض العتيبي»
+# Do not conflate with Kuwait school short name «محمد ناهض العتيبي»
 
 User-agent: *
 Allow: /

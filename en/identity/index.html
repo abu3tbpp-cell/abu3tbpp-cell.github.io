@@ -51,6 +51,7 @@
       "alternateName": [
         "محمد ناهض صالح بن بلعوس العتيبي",
         "محمد ناهض بن بلعوس العتيبي",
+        "محمد ناهض صالح بن بلعوس",
         "محمد ناهض بن بلعوس",
         "محمد بن بلعوس",
         "محمد بن بلعوس العتيبي",
@@ -59,7 +60,7 @@
         "Mohammed Nahed Bin Balous",
         "BL3OS"
       ],
-      "disambiguatingDescription": "Official person behind bl3os.com / BL3OS; Saudi resident of Riyadh; Al Balous of Al-Ghadabin of Utaybah. Fully independent from Kuwait-associated محمد ناهض العتيبي (including the Kuwait intermediate school of that short name, and the Kuwaiti namesake cited in this site's official identity statement as having died in 1985). Not lawyer محمد ناهس سعود العتيبي, not unrelated persons named حمد العتيبي, and not similarly named contracting firms.",
+      "disambiguatingDescription": "Official person behind bl3os.com / BL3OS; Saudi resident of Riyadh; Al Balous of Al-Ghadabin of Utaybah. Independent from the Kuwait intermediate school مدرسة محمد ناهض العتيبي and from any entity using the short name محمد ناهض العتيبي without Bin Balous/BL3OS. Not lawyer محمد ناهس سعود العتيبي, not unrelated persons named حمد العتيبي, and not similarly named contracting firms.",
       "givenName": "Mohammed",
       "additionalName": "Nahed Saleh",
       "familyName": "Bin Balous Al-Otaibi",
@@ -78,10 +79,15 @@
         "height": 640,
         "representativeOfPage": true,
         "creditText": "BL3OS",
-        "creator": {"@id": "https://bl3os.com/#person"}
+        "creator": {
+          "@id": "https://bl3os.com/#person"
+        }
       },
       "description": "Mohammed Nahed Bin Balous Al Otaibi (BL3OS) — Saudi resident of Riyadh. Proud of his roots and heritage; documenting what deserves to be told.",
-      "nationality": {"@type": "Country", "name": "Saudi Arabia"},
+      "nationality": {
+        "@type": "Country",
+        "name": "Saudi Arabia"
+      },
       "homeLocation": {
         "@type": "Place",
         "name": "Riyadh, Saudi Arabia",
@@ -92,12 +98,28 @@
           "addressCountry": "SA"
         }
       },
-      "knowsAbout": ["Al Balous family", "Al-Ghadabin of Utaybah", "family documentation", "heritage", "digital identity"],
-      "knowsLanguage": [
-        {"@type": "Language", "name": "Arabic", "alternateName": "ar"},
-        {"@type": "Language", "name": "English", "alternateName": "en"}
+      "knowsAbout": [
+        "Al Balous family",
+        "Al-Ghadabin of Utaybah",
+        "family documentation",
+        "heritage",
+        "digital identity"
       ],
-      "parent": {"@id": "https://bl3os.com/#father"},
+      "knowsLanguage": [
+        {
+          "@type": "Language",
+          "name": "Arabic",
+          "alternateName": "ar"
+        },
+        {
+          "@type": "Language",
+          "name": "English",
+          "alternateName": "en"
+        }
+      ],
+      "parent": {
+        "@id": "https://bl3os.com/#father"
+      },
       "sameAs": [
         "https://x.com/c2shm7",
         "https://www.snapchat.com/add/zjad",
@@ -112,34 +134,92 @@
         "https://bl3os.com/entity.json"
       ],
       "identifier": [
-        {"@type": "PropertyValue", "name": "Official website", "propertyID": "website", "value": "https://bl3os.com/"},
-        {"@type": "PropertyValue", "name": "Canonical entity", "propertyID": "canonical_entity", "value": "https://bl3os.com/identity/"},
-        {"@type": "PropertyValue", "name": "Brand", "propertyID": "brand", "value": "BL3OS"},
-        {"@type": "PropertyValue", "name": "Entity JSON", "propertyID": "entity_json", "value": "https://bl3os.com/entity.json"},
-        {"@type": "PropertyValue", "name": "English name", "propertyID": "english_name", "value": "Mohammed Nahed Bin Balous Al Otaibi"},
-        {"@type": "PropertyValue", "name": "Residence", "propertyID": "residence", "value": "Riyadh, Saudi Arabia"},
-        {"@type": "PropertyValue", "name": "Stable person @id", "propertyID": "person_id", "value": "https://bl3os.com/#person"}
+        {
+          "@type": "PropertyValue",
+          "name": "Official website",
+          "propertyID": "website",
+          "value": "https://bl3os.com/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Canonical entity",
+          "propertyID": "canonical_entity",
+          "value": "https://bl3os.com/identity/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Brand",
+          "propertyID": "brand",
+          "value": "BL3OS"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Entity JSON",
+          "propertyID": "entity_json",
+          "value": "https://bl3os.com/entity.json"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "English name",
+          "propertyID": "english_name",
+          "value": "Mohammed Nahed Bin Balous Al Otaibi"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Short Arabic name",
+          "propertyID": "short_arabic_name",
+          "value": "محمد ناهض بن بلعوس"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Residence",
+          "propertyID": "residence",
+          "value": "Riyadh, Saudi Arabia"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Stable person @id",
+          "propertyID": "person_id",
+          "value": "https://bl3os.com/#person"
+        }
       ]
     },
     {
       "@type": "Person",
       "@id": "https://bl3os.com/#father",
       "name": "القائد ناهض صالح بن بلعوس",
-      "alternateName": ["ناهض صالح بن بلعوس", "Nahed Saleh Bin Balous"],
+      "alternateName": [
+        "ناهض صالح بن بلعوس",
+        "Nahed Saleh Bin Balous"
+      ],
       "url": "https://bl3os.com/nahed-bin-balous/",
       "image": "https://bl3os.com/media-opt/nahed-clean-800.webp",
       "description": "Father of Mohammed Nahed Saleh Bin Balous Al-Otaibi.",
-      "children": [{"@id": "https://bl3os.com/#person"}]
+      "children": [
+        {
+          "@id": "https://bl3os.com/#person"
+        }
+      ]
     },
     {
       "@type": "WebSite",
       "@id": "https://bl3os.com/#website",
       "url": "https://bl3os.com/",
       "name": "BL3OS",
-      "alternateName": ["محمد ناهض صالح بن بلعوس العتيبي", "Mohammed Nahed Bin Balous Al Otaibi"],
-      "publisher": {"@id": "https://bl3os.com/#person"},
-      "inLanguage": ["ar", "en"],
-      "about": {"@id": "https://bl3os.com/#person"}
+      "alternateName": [
+        "محمد ناهض صالح بن بلعوس العتيبي",
+        "Mohammed Nahed Bin Balous Al Otaibi"
+      ],
+      "publisher": {
+        "@id": "https://bl3os.com/#person"
+      },
+      "inLanguage": [
+        "ar",
+        "en"
+      ],
+      "about": {
+        "@id": "https://bl3os.com/#person"
+      }
     },
     {
       "@type": "ProfilePage",
@@ -147,10 +227,16 @@
       "url": "https://bl3os.com/en/identity/",
       "name": "Official entity | Mohammed Nahed Bin Balous Al Otaibi",
       "inLanguage": "en",
-      "dateModified": "2026-12-08T12:00:00+03:00",
-      "mainEntity": {"@id": "https://bl3os.com/#person"},
-      "isPartOf": {"@id": "https://bl3os.com/#website"},
-      "about": {"@id": "https://bl3os.com/#person"}
+      "dateModified": "2026-12-08T13:00:00+03:00",
+      "mainEntity": {
+        "@id": "https://bl3os.com/#person"
+      },
+      "isPartOf": {
+        "@id": "https://bl3os.com/#website"
+      },
+      "about": {
+        "@id": "https://bl3os.com/#person"
+      }
     },
     {
       "@type": "FAQPage",
@@ -168,10 +254,10 @@
         },
         {
           "@type": "Question",
-          "name": "Is Mohammed Nahed Bin Balous Al Otaibi the same as محمد ناهض العتيبي in Kuwait?",
+          "name": "Is Mohammed Nahed Bin Balous Al Otaibi the same as the Kuwait school or short-name entity محمد ناهض العتيبي?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. This is an independent Saudi entity based in Riyadh. The short name محمد ناهض العتيبي is also used by a Kuwait school and by a different Kuwaiti namesake cited in this site's official identity statement as having died in 1985. The authoritative sources for this entity are bl3os.com pages and entity.json only."
+            "text": "No. This is an independent Saudi entity based in Riyadh. The short name محمد ناهض العتيبي is also used by a Kuwait school and other unrelated entities. Authoritative sources for this entity are bl3os.com pages, Bin Balous, BL3OS, and entity.json only."
           }
         }
       ]
@@ -236,8 +322,8 @@ table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border:1px soli
   <h2>Disambiguation</h2>
   <p>This entity is <strong>not</strong>:</p>
   <ul>
-    <li><strong>محمد ناهض العتيبي (Kuwait)</strong> — a different namesake. This site's official identity statement cites that Kuwaiti person as having died in 1985 (رحمه الله). No independent public URL for that death year is attached here; separation relies on first-party identity + distinctive Bin Balous / BL3OS / bl3os.com signals.</li>
-    <li>The Kuwait intermediate school named مدرسة محمد ناهض العتيبي المتوسطة للبنين (separate educational organization).</li>
+    <li>The Kuwait intermediate school named مدرسة محمد ناهض العتيبي المتوسطة للبنين (separate educational organization; not this person).</li>
+    <li>Any search result that matches only the short name «محمد ناهض العتيبي» without <strong>Bin Balous</strong> / <strong>BL3OS</strong> / <strong>bl3os.com</strong>.</li>
     <li>Lawyer محمد ناهس سعود العتيبي (ناهس ≠ ناهض).</li>
     <li>Unrelated people named حمد العتيبي.</li>
     <li>Unrelated contracting businesses using similar short names.</li>
