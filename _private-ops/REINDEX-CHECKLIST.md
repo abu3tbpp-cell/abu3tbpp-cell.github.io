@@ -2,6 +2,11 @@
 
 هذه المادة تشغيلية داخل `_private-ops` وغير منشورة على GitHub Pages.
 
+## 0) ملاحظة تحقق (2026-12-08 Asia/Riyadh)
+- فصل الكيان عن «محمد ناهض العتيبي» الكويت أُدرج في الصفحات العامة كبيان هوية أولّي.
+- سنة الوفاة 1985 للشخصية الكويتية: **لم يُعثر أثناء التحقق على مصدر عام مستقل** يؤكد السنة؛ لا تختلق روابط مصادر. ابقِ الصياغة كما في `/identity/` (بيان الموقع + تفريق بن بلعوس/BL3OS).
+- فهرسة Google لـ `/identity/` كانت ضعيفة/غير ظاهرة ببحث `site:` وقت التحقق السابق؛ لا تدّعِ اكتمال الفهرسة بعد النشر حتى يؤكد Search Console.
+
 ## 1) Google Search Console — URL Inspection + Request Indexing
 اطلب فهرسة:
 - https://bl3os.com/
@@ -11,6 +16,8 @@
 - https://bl3os.com/en/identity/
 - https://bl3os.com/en/mohammed-bin-balous/
 - https://bl3os.com/entity.json
+- https://bl3os.com/llms.txt
+- https://bl3os.com/.well-known/person.json
 - https://bl3os.com/sitemap.xml
 - https://bl3os.com/sitemap-pages.xml
 - https://bl3os.com/sitemap-images.xml

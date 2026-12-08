@@ -2,7 +2,9 @@
   "subject": "https://bl3os.com/",
   "aliases": [
     "https://bl3os.com/identity/",
+    "https://bl3os.com/en/identity/",
     "https://bl3os.com/mohammed-bin-balous/",
+    "https://bl3os.com/en/mohammed-bin-balous/",
     "https://bl3os.com/entity.json",
     "https://bl3os.com/en/"
   ],
@@ -15,6 +17,16 @@
       "rel": "http://schema.org/Person",
       "href": "https://bl3os.com/entity.json",
       "type": "application/ld+json"
+    },
+    {
+      "rel": "canonical",
+      "href": "https://bl3os.com/identity/"
+    },
+    {
+      "rel": "alternate",
+      "type": "text/html",
+      "href": "https://bl3os.com/en/identity/",
+      "hreflang": "en"
     },
     {
       "rel": "me",
@@ -36,5 +48,23 @@
       "rel": "me",
       "href": "https://www.snapchat.com/add/zjad"
     }
-  ]
+  ],
+  "properties": {
+    "name": "محمد ناهض صالح بن بلعوس العتيبي",
+    "name_en": "Mohammed Nahed Bin Balous Al Otaibi",
+    "also_known_as": [
+      "محمد ناهض بن بلعوس",
+      "محمد بن بلعوس",
+      "BL3OS"
+    ],
+    "nationality": "Saudi Arabia",
+    "residence": "Riyadh, Saudi Arabia",
+    "brand": "BL3OS",
+    "email": "m@bl3os.com",
+    "not": [
+      "محمد ناهض العتيبي (Kuwait namesake / school short name)",
+      "محمد ناهس سعود العتيبي",
+      "Unrelated persons named حمد العتيبي"
+    ]
+  }
 }

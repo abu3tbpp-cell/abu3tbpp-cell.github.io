@@ -6,15 +6,16 @@
   "alternateName": [
     "محمد ناهض بن بلعوس العتيبي",
     "محمد ناهض صالح بن بلعوس",
-    "محمد بن بلعوس",
     "محمد ناهض بن بلعوس",
+    "محمد بن بلعوس",
     "محمد بن بلعوس العتيبي",
     "Mohammed Nahed Saleh Bin Balous Al-Otaibi",
     "Mohammed Nahed Bin Balous Al Otaibi",
     "Mohammed Nahed Saleh Bin Balous Al Otaibi",
+    "Mohammed Nahed Bin Balous",
     "BL3OS"
   ],
-  "disambiguatingDescription": "الشخص الرسمي خلف موقع bl3os.com وعلامة BL3OS؛ من آل بلعوس الغضابين من عتيبة في المملكة العربية السعودية. ليس مدرسة محمد ناهض العتيبي في الكويت، وليس محمد ناهس سعود العتيبي، وليس شخصيات أخرى باسم حمد العتيبي.",
+  "disambiguatingDescription": "الشخص الرسمي خلف موقع bl3os.com وعلامة BL3OS؛ سعودي مقيم في الرياض، من آل بلعوس الغضابين من عتيبة. كيان مستقل تمامًا عن محمد ناهض العتيبي المرتبط بالكويت (بما في ذلك الاسم المختصر لمدرسة محمد ناهض العتيبي المتوسطة للبنين، والشخصية الكويتية التي يُذكر في بيان الهوية الرسمي لهذا الموقع أنها توفيت عام 1985م رحمه الله). ليس محمد ناهس سعود العتيبي، وليس شخصيات أخرى باسم حمد العتيبي، وليس مؤسسات مقاولات تحمل أسماء مشابهة.",
   "givenName": "محمد",
   "additionalName": "ناهض صالح",
   "familyName": "بن بلعوس العتيبي",
@@ -37,16 +38,18 @@
       "@id": "https://bl3os.com/#person"
     }
   },
-  "description": "محمد ناهض صالح بن بلعوس العتيبي (BL3OS) — أعتز بأصلي وإرثي، وأوثّق ما يستحق أن يُروى.",
+  "description": "محمد ناهض صالح بن بلعوس العتيبي (BL3OS) — سعودي مقيم في الرياض. أعتز بأصلي وإرثي، وأوثّق ما يستحق أن يُروى.",
   "nationality": {
     "@type": "Country",
     "name": "Saudi Arabia"
   },
   "homeLocation": {
     "@type": "Place",
-    "name": "Saudi Arabia",
+    "name": "Riyadh, Saudi Arabia",
     "address": {
       "@type": "PostalAddress",
+      "addressLocality": "Riyadh",
+      "addressRegion": "Riyadh",
       "addressCountry": "SA"
     }
   },
@@ -56,16 +59,19 @@
     "التوثيق العائلي",
     "التراث",
     "الفروسية",
-    "تاريخ القبائل"
+    "تاريخ القبائل",
+    "الهوية الرقمية"
   ],
   "knowsLanguage": [
     {
       "@type": "Language",
-      "name": "Arabic"
+      "name": "Arabic",
+      "alternateName": "ar"
     },
     {
       "@type": "Language",
-      "name": "English"
+      "name": "English",
+      "alternateName": "en"
     }
   ],
   "parent": {
@@ -78,7 +84,9 @@
     "https://www.tiktok.com/@9f8ed",
     "https://www.youtube.com/@Shamzaygh",
     "https://bl3os.com/identity/",
+    "https://bl3os.com/en/identity/",
     "https://bl3os.com/mohammed-bin-balous/",
+    "https://bl3os.com/en/mohammed-bin-balous/",
     "https://bl3os.com/en/",
     "https://bl3os.com/entity.json"
   ],
@@ -91,9 +99,39 @@
     },
     {
       "@type": "PropertyValue",
+      "name": "Canonical entity",
+      "propertyID": "canonical_entity",
+      "value": "https://bl3os.com/identity/"
+    },
+    {
+      "@type": "PropertyValue",
       "name": "Brand",
       "propertyID": "brand",
       "value": "BL3OS"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Entity JSON",
+      "propertyID": "entity_json",
+      "value": "https://bl3os.com/entity.json"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "English name",
+      "propertyID": "english_name",
+      "value": "Mohammed Nahed Bin Balous Al Otaibi"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Residence",
+      "propertyID": "residence",
+      "value": "Riyadh, Saudi Arabia"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "Stable person @id",
+      "propertyID": "person_id",
+      "value": "https://bl3os.com/#person"
     }
   ]
 }
