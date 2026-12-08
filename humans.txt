@@ -39,4 +39,5 @@ Media Kit: https://bl3os.com/media-kit/
 Press hub: https://bl3os.com/press/
 Media archive: https://bl3os.com/media/
 Contact: https://bl3os.com/contact/
-Image rights: https://bl3os.com/media-kit/#usage-rights
+Image rights: https://bl3os.com/image-rights/
+Image rights (EN): https://bl3os.com/en/image-rights/

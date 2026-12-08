@@ -12,6 +12,7 @@
 
 ## الإعلام والحضور
 - [الملف الإعلامي / Media Kit](https://bl3os.com/media-kit/)
+- [حقوق الصور والأذونات](https://bl3os.com/image-rights/)
 - [مركز الظهور / Press](https://bl3os.com/press/)
 - [أرشيف الوسائط / Media](https://bl3os.com/media/)
 - [التواصل / Contact](https://bl3os.com/contact/)

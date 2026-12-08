@@ -56,6 +56,24 @@
     <priority>0.85</priority>
   </url>
   <url>
+    <loc>https://bl3os.com/image-rights/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/image-rights/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/image-rights/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/image-rights/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.91</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/image-rights/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/image-rights/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/image-rights/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/image-rights/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
     <loc>https://bl3os.com/media-kit/</loc>
     <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/media-kit/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/media-kit/"/>
@@ -128,6 +146,7 @@
     <priority>0.82</priority>
   </url>
   <url><loc>https://bl3os.com/nahed-bin-balous/</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://bl3os.com/saad-bin-balous/</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.78</priority></url>
   <url><loc>https://bl3os.com/entity.json</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://bl3os.com/llms.txt</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://bl3os.com/humans.txt</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>

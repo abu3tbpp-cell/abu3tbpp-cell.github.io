@@ -37,9 +37,14 @@
     "creator": {
       "@id": "https://bl3os.com/#person"
     },
-    "license": "https://bl3os.com/media-kit/#usage-rights",
+    "license": "https://bl3os.com/image-rights/",
     "acquireLicensePage": "https://bl3os.com/contact/",
-    "copyrightNotice": "© BL3OS / محمد ناهض صالح بن بلعوس العتيبي. All rights reserved."
+    "copyrightNotice": "© BL3OS / محمد ناهض صالح بن بلعوس العتيبي. All rights reserved.",
+    "copyrightHolder": {
+      "@type": "Person",
+      "@id": "https://bl3os.com/#person",
+      "name": "محمد ناهض صالح بن بلعوس العتيبي"
+    }
   },
   "description": "محمد ناهض صالح بن بلعوس العتيبي (BL3OS) — سعودي مقيم في الرياض. أعتز بأصلي وإرثي، وأوثّق ما يستحق أن يُروى.",
   "nationality": {

@@ -55,6 +55,9 @@
 - [YouTube @Shamzaygh](https://www.youtube.com/@Shamzaygh)
 
 ## Image rights
-- License reference: https://bl3os.com/media-kit/#usage-rights
+- License (canonical): https://bl3os.com/image-rights/
+- License (EN): https://bl3os.com/en/image-rights/
+- Primary portrait: https://bl3os.com/media-opt/portrait-640.webp
 - Credit: bl3os.com / BL3OS
 - Acquire license / permissions: https://bl3os.com/contact/
+- Copyright notice: © BL3OS / محمد ناهض صالح بن بلعوس العتيبي. All rights reserved.

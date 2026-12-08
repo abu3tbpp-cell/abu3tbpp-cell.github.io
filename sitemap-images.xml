@@ -8,6 +8,7 @@
       <image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc>
       <image:title>محمد ناهض صالح بن بلعوس العتيبي — الصورة الرسمية</image:title>
       <image:caption>الصورة الشخصية الرسمية لمحمد ناهض صالح بن بلعوس العتيبي (BL3OS) على bl3os.com</image:caption>
+      <image:license>https://bl3os.com/image-rights/</image:license>
     </image:image>
     <image:image>
       <image:loc>https://bl3os.com/og-image.jpg</image:loc>
@@ -90,12 +91,33 @@
     </image:image>
   </url>
   <url>
+    <loc>https://bl3os.com/image-rights/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <image:image>
+      <image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc>
+      <image:title>حقوق الصور — محمد ناهض صالح بن بلعوس العتيبي</image:title>
+      <image:caption>الصورة الرسمية المشمولة بصفحة حقوق الصور والأذونات على bl3os.com</image:caption>
+      <image:license>https://bl3os.com/image-rights/</image:license>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/image-rights/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <image:image>
+      <image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc>
+      <image:title>Image rights — Mohammed Nahed Saleh Bin Balous Al-Otaibi</image:title>
+      <image:caption>Official portrait covered by the BL3OS image rights page</image:caption>
+      <image:license>https://bl3os.com/image-rights/</image:license>
+    </image:image>
+  </url>
+  <url>
     <loc>https://bl3os.com/media-kit/</loc>
     <lastmod>2026-12-08</lastmod>
     <image:image>
       <image:loc>https://bl3os.com/media-opt/portrait-640.webp</image:loc>
       <image:title>Media Kit portrait — محمد ناهض صالح بن بلعوس العتيبي</image:title>
       <image:caption>Approved Media Kit portrait for BL3OS</image:caption>
+      <image:license>https://bl3os.com/image-rights/</image:license>
     </image:image>
     <image:image>
       <image:loc>https://bl3os.com/og-image.jpg</image:loc>
