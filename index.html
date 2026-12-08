@@ -2,6 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
+  <script>
+    // GitHub Pages serves the same file at / and /index.html; force the slashless canonical URL.
+    if (location.pathname === '/index.html') {
+      location.replace('/' + location.search + location.hash);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="google-site-verification" content="C7U4lh5exM8xX3XMyV2Y62BRHACAXWiIfX_lcJY6UQA">
   <meta name="google-site-verification" content="UzlEdZUtbb8B6HOjtTiOXpJxJQiFVfIC7wObUdb8n3E">
