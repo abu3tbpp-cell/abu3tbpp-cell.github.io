@@ -55,6 +55,78 @@
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://bl3os.com/media-kit/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/media-kit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/media-kit/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/media-kit/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.92</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/media-kit/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/media-kit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/media-kit/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/media-kit/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/press/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/press/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/press/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/press/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/press/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/press/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/press/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/press/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.86</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/media/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/media/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/media/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/media/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.87</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/media/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/media/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/media/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/media/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/contact/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/contact/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.84</priority>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/contact/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/contact/"/>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.82</priority>
+  </url>
   <url><loc>https://bl3os.com/nahed-bin-balous/</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://bl3os.com/entity.json</loc><lastmod>2026-12-08</lastmod><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://bl3os.com/llms.txt</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>

@@ -5,6 +5,10 @@
     "https://bl3os.com/en/identity/",
     "https://bl3os.com/mohammed-bin-balous/",
     "https://bl3os.com/en/mohammed-bin-balous/",
+    "https://bl3os.com/media-kit/",
+    "https://bl3os.com/press/",
+    "https://bl3os.com/media/",
+    "https://bl3os.com/contact/",
     "https://bl3os.com/entity.json",
     "https://bl3os.com/en/"
   ],
@@ -62,6 +66,7 @@
     "residence": "Riyadh, Saudi Arabia",
     "brand": "BL3OS",
     "email": "m@bl3os.com",
+    "media_kit": "https://bl3os.com/media-kit/",
     "not": [
       "مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait)",
       "محمد ناهس سعود العتيبي",
