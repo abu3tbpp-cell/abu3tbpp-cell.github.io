@@ -1,4 +1,4 @@
-import { secretPresent } from "../security/secret-presence";
+import { secretPresent } from "../security/env-flags";
 import { OWNER } from "../owner";
 
 export type IntegrationResult<T> =

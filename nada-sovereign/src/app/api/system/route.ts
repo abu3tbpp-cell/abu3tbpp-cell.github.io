@@ -3,7 +3,7 @@ import { getExecutionMode, setExecutionMode } from "../../../lib/engine/mode";
 import { OWNER, type ExecutionMode } from "../../../lib/owner";
 import { privateJson, requireViewer } from "../../../lib/security/auth";
 import { writeAudit } from "../../../lib/security/audit";
-import { secretsInventory } from "../../../lib/security/secret-presence";
+import { secretsInventory } from "../../../lib/security/env-flags";
 import { MODULES } from "../../../lib/modules/catalog";
 
 export const dynamic = "force-dynamic";
