@@ -76,11 +76,6 @@
     "brand": "BL3OS",
     "email": "m@bl3os.com",
     "media_kit": "https://bl3os.com/media-kit/",
-    "not": [
-      "مدرسة محمد ناهض العتيبي المتوسطة للبنين (Kuwait)",
-      "محمد ناهس سعود العتيبي",
-      "Unrelated persons named حمد العتيبي"
-    ],
     "image_rights": "https://bl3os.com/image-rights/"
   }
 }
