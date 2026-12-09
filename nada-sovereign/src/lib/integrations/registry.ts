@@ -1,6 +1,6 @@
 import { sql } from "../db";
 import { MODULES } from "../modules/catalog";
-import { configuredSecrets, missingSecrets, secretsInventory } from "../security/secrets";
+import { configuredSecrets, missingSecrets, secretsInventory } from "../security/secret-presence";
 
 const BASE_INTEGRATIONS = [
   {
