@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --oled: #000000;
+  --oled-elevated: #070b0d;
+  --panel: #0a1216;
+  --panel-2: #0d171c;
+  --line: rgba(0, 229, 255, 0.18);
+  --cyan: #00e5ff;
+  --cyan-dim: #00b7cc;
+  --cyan-glow: rgba(0, 229, 255, 0.35);
+  --text: #e8f7fb;
+  --muted: #7fa8b3;
+  --danger: #ff4d6d;
+  --ok: #3dffb5;
+  --warn: #ffc857;
+  --grid: rgba(0, 229, 255, 0.05);
+}
+
+html,
+body {
+  min-height: 100%;
+  background: var(--oled);
+  color: var(--text);
+}
+
+body {
+  font-family: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(0, 229, 255, 0.12), transparent 55%),
+    radial-gradient(900px 500px at -10% 20%, rgba(0, 120, 140, 0.16), transparent 50%),
+    linear-gradient(180deg, #000 0%, #020507 40%, #000 100%);
+  background-attachment: fixed;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(0, 229, 255, 0.35);
+  color: #000;
+}
+
+.nada-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 20%, black, transparent 75%);
+}
+
+.nada-panel {
+  background: linear-gradient(160deg, rgba(10, 18, 22, 0.92), rgba(5, 10, 12, 0.88));
+  border: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+
+.nada-glow {
+  box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.12), 0 0 40px rgba(0, 229, 255, 0.08);
+}
+
+.nada-scanline {
+  position: relative;
+  overflow: hidden;
+}
+
+.nada-scanline::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 229, 255, 0.04) 50%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  animation: scan 7s linear infinite;
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pulse-cyan {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.nada-pulse {
+  animation: pulse-cyan 2.4s ease-in-out infinite;
+}
+
+.font-display {
+  font-family: "Orbitron", "IBM Plex Sans Arabic", sans-serif;
+  letter-spacing: 0.04em;
+}
+
+input,
+textarea,
+button,
+select {
+  font: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 229, 255, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}

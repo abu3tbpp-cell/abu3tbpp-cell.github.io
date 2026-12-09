@@ -26,3 +26,6 @@
 - Snapchat: https://www.snapchat.com/add/zjad
 - TikTok: https://www.tiktok.com/@9f8ed
 - YouTube: https://www.youtube.com/@Shamzaygh
+
+## NADA SOVEREIGN ∞
+نظام التشغيل التنفيذي الشخصي موجود في المجلد المنفصل [`nada-sovereign/`](./nada-sovereign/) ولا يستبدل موقع bl3os.com. يُنشر كتطبيق خاص مستقل مع قاعدة بيانات ومصادقة — انظر `nada-sovereign/README.md`.
