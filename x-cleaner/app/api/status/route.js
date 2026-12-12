@@ -7,7 +7,8 @@ import {
 } from "../../../lib/config.js";
 import { json, requireViewer } from "../../../lib/http.js";
 import { getSession } from "../../../lib/oauth.js";
-import { getCredentialStatus } from "../../../lib/secrets-store.js";
+import { getCachedInventory } from "../../../lib/inventory-cache.js";
+import { getCredentialStatus, getSettings } from "../../../lib/secrets-store.js";
 import { buildRetrievalPlan } from "../../../lib/retrieval-plan.js";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +39,27 @@ export async function GET(request) {
     paidApiEnabled: paidOn,
     liveDeletesEnabled: liveOn,
   });
+  const cached = await getCachedInventory(identity.sub);
+  const settings = await getSettings();
+  const cachedItems = cached?.items || {};
+  const cachedUnits =
+    (cachedItems.originals?.length || 0) +
+    (cachedItems.replies?.length || 0) +
+    (cachedItems.reposts?.length || 0) +
+    (cachedItems.likes?.length || 0) +
+    (cachedItems.ghostCandidates?.length || 0);
+  const cachedDeleteCost = Number((cachedUnits * 0.01).toFixed(2));
+  const liveCost =
+    cachedUnits > 0
+      ? estimateCleanupCostUsd({
+          posts:
+            (cachedItems.originals?.length || 0) +
+            (cachedItems.replies?.length || 0) +
+            (cachedItems.reposts?.length || 0) +
+            (cachedItems.ghostCandidates?.length || 0),
+          likes: cachedItems.likes?.length || 0,
+        })
+      : fullCleanCost;
 
   return json({
     viewer: {
@@ -62,18 +84,31 @@ export async function GET(request) {
     },
     paidApiEnabled: paidOn,
     liveDeletesEnabled: liveOn,
+    liveDeletesArmed: settings.liveDeletesArmed === true,
     demoDataEnabled: false,
     retrievalPlan,
     capability,
     knownMetrics: KNOWN_METRICS,
+    cachedInventory: {
+      present: cachedUnits > 0,
+      units: cachedUnits,
+      counts: cached?.counts || null,
+      deleteCostUsd: cachedDeleteCost,
+      fromCache: Boolean(cached?.fromCache || cached?.cachedAt),
+    },
     totalDeletionCost: {
-      ...fullCleanCost,
-      basedOn: "profile counters for @c2shm7 (537 posts + 345 likes)",
+      ...liveCost,
+      basedOn:
+        cachedUnits > 0
+          ? `cached live inventory (${cachedUnits} units)`
+          : "profile counters for @c2shm7 (537 posts + 345 likes)",
       chargedYet: false,
       deletesLocked: !liveOn,
       readsLocked: !paidOn,
-      headlineUsd: fullCleanCost.totalEstimateUsd,
-      deletionOnlyUsd: fullCleanCost.deleteEstimateUsd,
+      headlineUsd: liveCost.totalEstimateUsd,
+      deletionOnlyUsd:
+        cachedUnits > 0 ? cachedDeleteCost : liveCost.deleteEstimateUsd,
+      cachedUnits,
     },
     preservation: {
       account: "محفوظ",

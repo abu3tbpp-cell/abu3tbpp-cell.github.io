@@ -49,15 +49,18 @@ export async function isPaidApiEnabled() {
 }
 
 /**
- * Second gate for irreversible deletes. Requires paid API AND LIVE_DELETES_ENABLED.
- * Cannot be enabled from the UI until final owner approval path is used later.
+ * Second gate for irreversible deletes. Requires paid API AND either
+ * LIVE_DELETES_ENABLED=true or owner-armed final approval in settings.
+ * Execution still requires confirmSpend + an explicit Delete click in the UI.
  */
 export async function isLiveDeleteEnabled() {
   const paid = await isPaidApiEnabled();
-  return (
-    paid &&
-    String(process.env.LIVE_DELETES_ENABLED || "").toLowerCase() === "true"
-  );
+  if (!paid) return false;
+  if (String(process.env.LIVE_DELETES_ENABLED || "").toLowerCase() === "true") {
+    return true;
+  }
+  const settings = await getSettings();
+  return settings.liveDeletesArmed === true;
 }
 
 export async function getClientId() {

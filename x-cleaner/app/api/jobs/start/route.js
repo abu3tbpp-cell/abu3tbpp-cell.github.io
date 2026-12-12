@@ -1,15 +1,19 @@
 import { createJob, planActions, runJob } from "../../../../lib/cleaner.js";
 import {
   COST,
+  TARGET_USER_ID,
   hasXCredentials,
   isLiveDeleteEnabled,
   isPaidApiEnabled,
 } from "../../../../lib/config.js";
 import { json, requireViewer } from "../../../../lib/http.js";
+import { getCachedInventory } from "../../../../lib/inventory-cache.js";
 import { fetchInventory } from "../../../../lib/inventory.js";
 import { getValidAccessToken } from "../../../../lib/oauth.js";
 
 export const dynamic = "force-dynamic";
+
+const DELETE_PHRASE = "DELETE ALL";
 
 export async function POST(request) {
   const { identity, error } = await requireViewer(request);
@@ -37,33 +41,60 @@ export async function POST(request) {
     );
   }
 
+  if (!previewOnly && String(body.confirmPhrase || "").trim() !== DELETE_PHRASE) {
+    return json(
+      {
+        error: "confirm_phrase_required",
+        message: `Type confirmPhrase exactly: ${DELETE_PHRASE}`,
+        requiredPhrase: DELETE_PHRASE,
+      },
+      400,
+    );
+  }
+
   if (!previewOnly && !(await isLiveDeleteEnabled())) {
     return json(
       {
         error: "live_deletes_locked",
         message:
-          "الحذف الحقيقي مقفل حتى موافقتك النهائية على الجرد والتكلفة.",
+          "Final delete controls are not armed yet. Arm them after reviewing inventory and cost.",
       },
       403,
     );
   }
 
   try {
-    const confirmPaidReads = body.confirmPaidReads === true;
-    const mayUseLive =
-      (await hasXCredentials()) &&
-      (await isPaidApiEnabled()) &&
-      confirmPaidReads
-        ? await getValidAccessToken(identity.sub)
-        : null;
-    const session = mayUseLive;
-    const demo = !session;
-    const inventory = await fetchInventory(session?.access_token || null, {
-      blockReason: demo ? "preview_without_live_inventory" : undefined,
-      blockDetail: demo
-        ? "Preview used empty inventory (demo disabled). Unlock paid reads and confirmPaidReads for a live plan."
-        : undefined,
-    });
+    // Prefer cached live inventory to avoid duplicate Owned Read charges.
+    let inventory = await getCachedInventory(identity.sub);
+    let session = null;
+
+    if (!previewOnly || body.confirmPaidReads === true) {
+      if ((await hasXCredentials()) && (await isPaidApiEnabled())) {
+        session = await getValidAccessToken(identity.sub);
+      }
+    }
+
+    if (!inventory || inventory.liveBlocked) {
+      const token =
+        session?.access_token && body.confirmPaidReads === true
+          ? session.access_token
+          : null;
+      inventory = await fetchInventory(token, {
+        blockReason: "inventory_required",
+        blockDetail:
+          "No cached inventory. Run a confirmed live inventory first (avoid re-billing when cache exists).",
+      });
+    }
+
+    if (inventory.liveBlocked || inventory.sampleData) {
+      return json(
+        {
+          error: "live_inventory_required",
+          message: "Final preview/delete requires the cached live inventory (872 units).",
+        },
+        400,
+      );
+    }
 
     const categories = body.categories || {
       originals: true,
@@ -85,12 +116,24 @@ export async function POST(request) {
 
     const estimatedCostUsd = Number((plan.length * COST.interactionDelete).toFixed(2));
 
+    // Live deletes always use the OAuth session for @c2shm7 — never demo simulate.
+    if (!previewOnly) {
+      if (!session) session = await getValidAccessToken(identity.sub);
+      if (!session?.access_token) {
+        return json({ error: "oauth_required", message: "Reconnect @c2shm7 before deleting." }, 401);
+      }
+      if (String(session.x_user_id) !== TARGET_USER_ID) {
+        return json({ error: "wrong_account", message: "Connected account is not @c2shm7." }, 403);
+      }
+    }
+
+    const demo = false;
     const job = await createJob(identity.sub, {
       mode,
       previewOnly,
       selectedIds: plan.map((p) => p.id),
       categories,
-      confirmSpend,
+      confirmSpend: previewOnly ? false : confirmSpend,
       estimatedCostUsd,
     });
 
@@ -98,7 +141,7 @@ export async function POST(request) {
       jobId: job.id,
       viewerSub: identity.sub,
       accessToken: session?.access_token || null,
-      userId: session?.x_user_id || inventory.profile.id,
+      userId: session?.x_user_id || inventory.profile?.id || TARGET_USER_ID,
       inventory,
       demo,
     });
@@ -108,6 +151,14 @@ export async function POST(request) {
       estimatedCostUsd,
       demo,
       planCount: plan.length,
+      fromCache: Boolean(inventory.fromCache || inventory.cachedAt),
+      previewOnly,
+      executed: !previewOnly,
+      preservation: {
+        account: true,
+        profile: true,
+        deactivation: false,
+      },
     });
   } catch (err) {
     return json({ error: err.message || "job_failed" }, 500);

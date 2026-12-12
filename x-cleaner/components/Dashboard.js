@@ -88,7 +88,12 @@ export function Dashboard() {
   const [clientSecretInput, setClientSecretInput] = useState("");
   const [credMeta, setCredMeta] = useState(null);
   const [listPage, setListPage] = useState(0);
+  const [credits, setCredits] = useState(null);
+  const [armPhrase, setArmPhrase] = useState("");
+  const [deletePhrase, setDeletePhrase] = useState("");
   const LIST_PAGE_SIZE = 75;
+  const ARM_PHRASE = "ENABLE DELETE CONTROLS";
+  const DELETE_PHRASE = "DELETE ALL";
 
   const loadStatus = useCallback(async () => {
     const res = await fetch("/api/status", {
@@ -160,6 +165,7 @@ export function Dashboard() {
       try {
         await loadStatus();
         await loadCredMeta();
+        await loadCredits();
         const params = new URLSearchParams(window.location.search);
         const auth = params.get("auth");
         if (auth === "ok") {
@@ -254,7 +260,53 @@ export function Dashboard() {
       await loadStatus();
       setMessage({
         type: "ok",
-        text: "Paid inventory/verify reads unlocked. Live deletes remain locked. Check confirm paid reads, then Refresh inventory.",
+        text: "Paid inventory/verify reads unlocked. Check confirm paid reads, then Refresh inventory.",
+      });
+    } catch (err) {
+      setMessage({ type: "danger", text: err.message });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function loadCredits() {
+    try {
+      const res = await fetch("/api/credits", {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      const data = await readJsonResponse(res);
+      if (res.ok) setCredits(data);
+      return data;
+    } catch {
+      return null;
+    }
+  }
+
+  async function armDeleteControls() {
+    setBusy("arm");
+    setMessage(null);
+    try {
+      const units = status?.cachedInventory?.units || flattenItems(inventory).length;
+      const cost = Number((units * 0.01).toFixed(2));
+      const res = await fetch("/api/config/gates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          armLiveDeletes: true,
+          confirmInventoryCount: units,
+          confirmDeleteCostUsd: cost,
+          preserveAccount: true,
+          confirmPhrase: armPhrase.trim(),
+        }),
+      });
+      const data = await readJsonResponse(res);
+      if (!res.ok) throw new Error(data.message || data.error || "arm_failed");
+      setArmPhrase("");
+      await loadStatus();
+      setMessage({
+        type: "ok",
+        text: `Delete controls armed for ${units} units ($${cost}). Nothing deleted until you press Delete all and confirm.`,
       });
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
@@ -286,6 +338,12 @@ export function Dashboard() {
 
   const totalCost = status?.totalDeletionCost;
   const liveDeletesLocked = !status?.liveDeletesEnabled;
+  const cachedUnits =
+    status?.cachedInventory?.units ||
+    (inventory && !inventory.liveBlocked ? flattenItems(inventory).length : 0);
+  const finalDeleteCost =
+    status?.cachedInventory?.deleteCostUsd ??
+    Number((cachedUnits * 0.01).toFixed(2));
 
   function toggleOne(id) {
     setSelected((prev) => {
@@ -360,30 +418,48 @@ export function Dashboard() {
       }
 
       if (!previewOnly) {
-        throw new Error(
-          "Live deletion is locked until you approve the final inventory and cost.",
-        );
+        if (!status?.liveDeletesEnabled) {
+          throw new Error("Arm final delete controls first.");
+        }
+        if (!confirmSpend) {
+          throw new Error("Check confirm spend before Delete all.");
+        }
+        if (deletePhrase.trim() !== DELETE_PHRASE) {
+          throw new Error(`Type ${DELETE_PHRASE} exactly before deleting.`);
+        }
       }
 
       const res = await fetch("/api/jobs/start", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          previewOnly: true,
+          previewOnly,
           mode,
           selectedIds,
           categories,
-          confirmSpend: false,
-          estimatedCostUsd: Number(selectedDeleteCost),
+          confirmSpend: previewOnly ? false : true,
+          confirmPhrase: previewOnly ? undefined : DELETE_PHRASE,
+          estimatedCostUsd: Number(
+            mode === "all"
+              ? (flattenItems(inventory).length * 0.01).toFixed(2)
+              : selectedDeleteCost,
+          ),
         }),
       });
       const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.message || data.error || "job_failed");
       setJob(data.job);
+      setDeletePhrase("");
       setMessage({
         type: "ok",
-        text: `Preview only: ${data.planCount} items — selected delete estimate $${data.estimatedCostUsd}. Nothing deleted.`,
+        text: previewOnly
+          ? `Final preview: ${data.planCount} actions — delete estimate $${data.estimatedCostUsd}. Nothing deleted. Account/profile preserved.`
+          : `Deletion job finished: ${data.planCount} planned — status ${data.job?.status}.`,
       });
+      if (!previewOnly) {
+        await loadStatus();
+        await loadCredits();
+      }
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
     } finally {
@@ -734,11 +810,76 @@ export function Dashboard() {
       </div>
 
       <section className="panel">
-        <h2>Preview only (no deletion)</h2>
+        <h2>Final deletion preview</h2>
         <p className="sub">
-          Selected delete estimate: ${selectedDeleteCost}. Full-account total remains $
-          {totalCost?.headlineUsd ?? "9.71"} until you approve.
+          Cached live inventory: <strong>{cachedUnits}</strong> units · delete estimate{" "}
+          <strong>${finalDeleteCost}</strong> ($0.01 each). Account, followers, username,
+          Premium+, badge, avatar, header, and bio are never modified.
         </p>
+        <div className="grid">
+          <div className="stat">
+            <b>{inventory?.counts?.originals ?? "—"}</b>
+            <span>Originals → delete</span>
+          </div>
+          <div className="stat">
+            <b>{inventory?.counts?.replies ?? "—"}</b>
+            <span>Replies → delete</span>
+          </div>
+          <div className="stat">
+            <b>{inventory?.counts?.reposts ?? "—"}</b>
+            <span>Reposts → unrepost</span>
+          </div>
+          <div className="stat">
+            <b>{inventory?.counts?.likes ?? "—"}</b>
+            <span>Likes → unlike</span>
+          </div>
+        </div>
+
+        <div className="banner warn" style={{ marginTop: "1rem" }}>
+          API credit balance:{" "}
+          {credits?.balance?.available
+            ? `$${credits.balance.total_balance}`
+            : "not readable from this app (needs developer.billing scope)"}
+          . Check prepaid credits in the{" "}
+          <a href="https://developer.x.com" target="_blank" rel="noreferrer">
+            X developer console
+          </a>
+          . Inventory-based delete cost: ${credits?.inventoryBased?.deleteCostUsd ?? finalDeleteCost}.
+        </div>
+
+        {!status?.liveDeletesEnabled ? (
+          <div style={{ marginTop: "1rem", display: "grid", gap: "0.75rem", maxWidth: 520 }}>
+            <p className="sub">
+              Arm final approval controls (does not delete). Type{" "}
+              <code>{ARM_PHRASE}</code>:
+            </p>
+            <input
+              type="text"
+              value={armPhrase}
+              onChange={(e) => setArmPhrase(e.target.value)}
+              placeholder={ARM_PHRASE}
+              style={{
+                padding: "0.75rem 1rem",
+                borderRadius: 14,
+                border: "1px solid var(--line)",
+                background: "rgba(0,0,0,0.35)",
+                color: "var(--text)",
+              }}
+            />
+            <button
+              className="btn btn-primary"
+              type="button"
+              disabled={!!busy || cachedUnits < 1 || armPhrase.trim() !== ARM_PHRASE}
+              onClick={armDeleteControls}
+            >
+              {busy === "arm" ? "Arming…" : "Arm Delete all controls"}
+            </button>
+          </div>
+        ) : (
+          <div className="banner ok" style={{ marginTop: "1rem" }}>
+            Delete controls armed. Deletion still waits until you press Delete all and confirm.
+          </div>
+        )}
 
         <div className="checks">
           {Object.keys(CATEGORY_LABELS).map((key) => (
@@ -767,17 +908,39 @@ export function Dashboard() {
           </button>
           <button
             className="btn btn-primary"
-            disabled={!!busy}
-            onClick={() => runJob({ previewOnly: true, mode: "selected" })}
+            disabled={!!busy || cachedUnits < 1}
+            onClick={() => runJob({ previewOnly: true, mode: "all" })}
             type="button"
           >
-            {busy === "preview" ? "Preview…" : "Preview selection"}
+            {busy === "preview" ? "Preview…" : "Build final preview (all)"}
           </button>
-          <button className="btn btn-danger" disabled type="button" title="Locked until you approve">
-            Delete selected (locked)
+          <button
+            className="btn btn-danger"
+            disabled={
+              !!busy ||
+              liveDeletesLocked ||
+              !confirmSpend ||
+              deletePhrase.trim() !== DELETE_PHRASE
+            }
+            onClick={() => runJob({ previewOnly: false, mode: "selected" })}
+            type="button"
+            title={liveDeletesLocked ? "Arm controls first" : "Delete selected only"}
+          >
+            Delete selected
           </button>
-          <button className="btn btn-danger" disabled type="button" title="Locked until you approve">
-            Delete all (locked)
+          <button
+            className="btn btn-danger"
+            disabled={
+              !!busy ||
+              liveDeletesLocked ||
+              !confirmSpend ||
+              deletePhrase.trim() !== DELETE_PHRASE
+            }
+            onClick={() => runJob({ previewOnly: false, mode: "all" })}
+            type="button"
+            title={liveDeletesLocked ? "Arm controls first" : "Delete all cached units"}
+          >
+            {busy === "delete" ? "Deleting…" : "Delete all"}
           </button>
         </div>
 
@@ -786,13 +949,30 @@ export function Dashboard() {
             type="checkbox"
             checked={confirmSpend}
             onChange={(e) => setConfirmSpend(e.target.checked)}
-            disabled
+            disabled={liveDeletesLocked}
           />
           <span>
-            Spend confirmation disabled until you approve the final preview (total ~$
-            {totalCost?.headlineUsd ?? "9.71"}).
+            I confirm spend of ~${finalDeleteCost} for Interaction Deletes and understand this is
+            irreversible for posts/replies/reposts/likes only (profile preserved).
           </span>
         </label>
+        <input
+          type="text"
+          value={deletePhrase}
+          onChange={(e) => setDeletePhrase(e.target.value)}
+          disabled={liveDeletesLocked}
+          placeholder={`Type ${DELETE_PHRASE} to enable Delete buttons`}
+          style={{
+            padding: "0.75rem 1rem",
+            borderRadius: 14,
+            border: "1px solid var(--line)",
+            background: "rgba(0,0,0,0.35)",
+            color: "var(--text)",
+            maxWidth: 420,
+            marginBottom: "0.9rem",
+            width: "100%",
+          }}
+        />
 
         {progress ? (
           <>
