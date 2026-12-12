@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="BL3OS">
-  <rect width="64" height="64" rx="12" fill="#071321"/>
-  <rect x="4" y="4" width="56" height="56" rx="10" fill="#101f32" stroke="#28465d"/>
-  <text x="32" y="40" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#8dd9ff">B</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="12" fill="#090d12"/><text x="48" y="66" font-family="Georgia,serif" font-size="58" fill="#eeeae1" text-anchor="middle">M.</text></svg>
