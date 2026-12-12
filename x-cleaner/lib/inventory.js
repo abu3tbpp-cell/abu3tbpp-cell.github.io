@@ -6,7 +6,15 @@ function emptyBuckets() {
   return { originals: [], replies: [], reposts: [], likes: [], ghostCandidates: [] };
 }
 
-export async function fetchInventory(accessToken, { onProgress } = {}) {
+export async function fetchInventory(
+  accessToken,
+  {
+    onProgress,
+    maxPostPages = 40,
+    maxLikePages = 40,
+    maxArchivePages = 5,
+  } = {},
+) {
   if (!accessToken) return buildDemoInventory();
 
   const meRes = await xFetch(
@@ -35,6 +43,7 @@ export async function fetchInventory(accessToken, { onProgress } = {}) {
     },
     {
       mapItem: classifyTweet,
+      maxPages: maxPostPages,
       onPage: async (info) => {
         if (onProgress) {
           onProgress({
@@ -64,6 +73,7 @@ export async function fetchInventory(accessToken, { onProgress } = {}) {
         category: "like",
         authorId: t.author_id || null,
       }),
+      maxPages: maxLikePages,
       onPage: async (info) => {
         if (onProgress) {
           onProgress({
@@ -103,7 +113,7 @@ export async function fetchInventory(accessToken, { onProgress } = {}) {
       },
       {
         mapItem: classifyTweet,
-        maxPages: 50,
+        maxPages: maxArchivePages,
         onPage: async (info) => {
           if (onProgress) {
             onProgress({
@@ -139,7 +149,7 @@ export async function fetchInventory(accessToken, { onProgress } = {}) {
           max_results: 100,
           "tweet.fields": tweetFields,
         },
-        { mapItem: classifyTweet, maxPages: 5 },
+        { mapItem: classifyTweet, maxPages: Math.min(5, maxArchivePages) },
       );
       ghostCandidates = recent.items
         .filter((item) => !timelineIds.has(item.id) && item.category !== "repost")
@@ -232,8 +242,8 @@ export async function fetchInventory(accessToken, { onProgress } = {}) {
   };
 }
 
-export async function verifyRemaining(accessToken) {
-  const inventory = await fetchInventory(accessToken);
+export async function verifyRemaining(accessToken, options = {}) {
+  const inventory = await fetchInventory(accessToken, options);
   return {
     remaining: inventory.counts,
     profile: inventory.profile,

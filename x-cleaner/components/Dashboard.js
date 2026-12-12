@@ -37,6 +37,7 @@ export function Dashboard() {
   const [job, setJob] = useState(null);
   const [verify, setVerify] = useState(null);
   const [confirmSpend, setConfirmSpend] = useState(false);
+  const [confirmPaidReads, setConfirmPaidReads] = useState(false);
   const [callbackUrl, setCallbackUrl] = useState("");
 
   const loadStatus = useCallback(async () => {
@@ -47,21 +48,23 @@ export function Dashboard() {
     return data;
   }, []);
 
-  const loadInventory = useCallback(async () => {
+  const loadInventory = useCallback(async (paid = false) => {
     setBusy("inventory");
     setMessage(null);
     try {
-      const res = await fetch("/api/inventory", { cache: "no-store" });
+      const q = paid ? "?confirmPaidReads=true" : "";
+      const res = await fetch(`/api/inventory${q}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "inventory_failed");
       setInventory(data);
       const all = flattenItems(data).map((i) => i.id);
       setSelected(new Set(all));
       setMessage({
-        type: data.sampleData ? "warn" : "ok",
-        text: data.sampleData
-          ? "معاينة بدون رسوم: بيانات عيّنة. الجرد الحي مقفل حتى توافق وتفعّل PAID_X_API_ENABLED."
-          : "تم جلب الجرد الحي من X API.",
+        type: data.sampleData || data.paidReadsSkipped ? "warn" : "ok",
+        text:
+          data.sampleData || data.paidReadsSkipped
+            ? "معاينة بدون رسوم: بيانات عيّنة. فعّل تأكيد القراءة المدفوعة فقط بعد الموافقة."
+            : "تم جلب الجرد الحي من X API.",
       });
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
@@ -90,7 +93,7 @@ export function Dashboard() {
           });
           window.history.replaceState({}, "", "/");
         }
-        await loadInventory();
+        await loadInventory(false);
       } catch (err) {
         setMessage({ type: "danger", text: err.message });
       }
@@ -219,15 +222,20 @@ export function Dashboard() {
   async function runVerify() {
     setBusy("verify");
     try {
-      const res = await fetch("/api/verify", { method: "POST" });
+      const res = await fetch("/api/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmPaidReads }),
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "verify_failed");
       setVerify(data);
       setMessage({
-        type: data.sampleData ? "warn" : "ok",
-        text: data.sampleData
-          ? "Verify used sample data (paid reads locked)."
-          : "تم التحقق من المحتوى المتبقي.",
+        type: data.sampleData || data.paidReadsSkipped ? "warn" : "ok",
+        text:
+          data.sampleData || data.paidReadsSkipped
+            ? "Verify used sample data (paid reads not confirmed)."
+            : "تم التحقق من المحتوى المتبقي.",
       });
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
@@ -277,13 +285,38 @@ export function Dashboard() {
               Disconnect X
             </button>
           )}
-          <button className="btn btn-ghost" disabled={!!busy} onClick={loadInventory} type="button">
+          <button
+            className="btn btn-ghost"
+            disabled={!!busy}
+            onClick={() => loadInventory(confirmPaidReads)}
+            type="button"
+          >
             {busy === "inventory" ? "Loading…" : "Refresh inventory"}
           </button>
           <button className="btn btn-ghost" disabled={!!busy} onClick={runVerify} type="button">
             Verify remaining
           </button>
         </div>
+        <label
+          style={{
+            display: "flex",
+            gap: "0.5rem",
+            alignItems: "flex-start",
+            marginTop: "1rem",
+            color: "var(--mist)",
+            fontSize: "0.92rem",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={confirmPaidReads}
+            onChange={(e) => setConfirmPaidReads(e.target.checked)}
+          />
+          <span>
+            Confirm paid X API inventory/verify reads (only after you approve spend). Leave unchecked
+            for free sample data.
+          </span>
+        </label>
       </section>
 
       {message ? <div className={`banner ${message.type}`}>{message.text}</div> : null}

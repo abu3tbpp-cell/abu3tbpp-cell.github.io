@@ -49,13 +49,18 @@ export async function POST(request) {
   }
 
   try {
+    const confirmPaidReads = body.confirmPaidReads === true;
     const mayUseLive =
-      hasXCredentials() && isPaidApiEnabled()
+      hasXCredentials() && isPaidApiEnabled() && confirmPaidReads
         ? await getValidAccessToken(identity.sub)
         : null;
     const session = mayUseLive;
     const demo = !session;
-    const inventory = await fetchInventory(session?.access_token || null);
+    const inventory = await fetchInventory(session?.access_token || null, {
+      maxPostPages: 40,
+      maxLikePages: 40,
+      maxArchivePages: 5,
+    });
 
     const categories = body.categories || {
       originals: true,

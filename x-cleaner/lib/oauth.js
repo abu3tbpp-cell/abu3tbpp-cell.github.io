@@ -85,13 +85,20 @@ async function tokenRequest(body) {
   return data;
 }
 
-export async function exchangeCode(request, { code, state }) {
+export async function exchangeCode(request, { code, state, expectedViewerSub }) {
   const rows = await sql(
     "select viewer_sub, code_verifier, redirect_uri from oauth_states where state = $1",
     [state],
   );
   const row = rows[0];
   if (!row) throw new Error("Invalid or expired OAuth state");
+
+  // Tokens may only be stored for the Cursor person who started OAuth and who
+  // is completing this browser callback — never for a different viewer_sub.
+  if (!expectedViewerSub || row.viewer_sub !== expectedViewerSub) {
+    await sql("delete from oauth_states where state = $1", [state]);
+    throw new Error("oauth_identity_mismatch");
+  }
 
   await sql("delete from oauth_states where state = $1", [state]);
 
@@ -138,7 +145,7 @@ export async function exchangeCode(request, { code, state }) {
        scopes = excluded.scopes,
        updated_at = now()`,
     [
-      row.viewer_sub,
+      expectedViewerSub,
       me.id,
       me.username,
       me.name || "",
@@ -149,7 +156,11 @@ export async function exchangeCode(request, { code, state }) {
     ],
   );
 
-  return { viewerSub: row.viewer_sub, user: me };
+  return {
+    viewerSub: expectedViewerSub,
+    user: me,
+    redirectUri,
+  };
 }
 
 export async function getSession(viewerSub) {

@@ -1,32 +1,68 @@
-import { exchangeCode } from "../../../../lib/oauth.js";
+import { getIdentity } from "../../../../cursor/identity.js";
 import { resolveBaseUrl } from "../../../../lib/config.js";
+import { exchangeCode } from "../../../../lib/oauth.js";
 
 export const dynamic = "force-dynamic";
+
+function homeBase(request, redirectUri) {
+  if (redirectUri) {
+    return redirectUri.replace(/\/api\/auth\/callback\/?$/, "");
+  }
+  try {
+    return resolveBaseUrl(request);
+  } catch {
+    const configured = process.env.APP_BASE_URL?.trim();
+    if (configured) return configured.replace(/\/$/, "");
+    return new URL(request.url).origin;
+  }
+}
 
 export async function GET(request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
-  const base = resolveBaseUrl(request);
 
-  if (oauthError) {
+  const identity = await getIdentity(request);
+  let base;
+  try {
+    base = resolveBaseUrl(request);
+  } catch {
+    base = process.env.APP_BASE_URL?.trim()?.replace(/\/$/, "") || "";
+  }
+
+  const redirectError = (reason) => {
+    const target = base || homeBase(request, null);
     return Response.redirect(
-      `${base}/?auth=error&reason=${encodeURIComponent(oauthError)}`,
+      `${target}/?auth=error&reason=${encodeURIComponent(reason)}`,
       302,
     );
+  };
+
+  if (oauthError) {
+    return redirectError(oauthError);
   }
 
   if (!code || !state) {
-    return Response.redirect(`${base}/?auth=error&reason=missing_code`, 302);
+    return redirectError("missing_code");
+  }
+
+  if (!identity.verified || identity.kind === "key") {
+    return redirectError("cursor_login_required");
   }
 
   try {
-    await exchangeCode(request, { code, state });
-    return Response.redirect(`${base}/?auth=ok`, 302);
+    const result = await exchangeCode(request, {
+      code,
+      state,
+      expectedViewerSub: identity.sub,
+    });
+    const target = homeBase(request, result.redirectUri);
+    return Response.redirect(`${target}/?auth=ok`, 302);
   } catch (err) {
+    const target = base || homeBase(request, null);
     return Response.redirect(
-      `${base}/?auth=error&reason=${encodeURIComponent(err.message || "exchange_failed")}`,
+      `${target}/?auth=error&reason=${encodeURIComponent(err.message || "exchange_failed")}`,
       302,
     );
   }
