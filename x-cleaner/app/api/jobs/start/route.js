@@ -9,6 +9,11 @@ import {
 import { json, requireViewer } from "../../../../lib/http.js";
 import { getCachedInventory } from "../../../../lib/inventory-cache.js";
 import { fetchInventory } from "../../../../lib/inventory.js";
+import {
+  enqueueJob,
+  findActiveDeleteJob,
+  isJobWorkerActive,
+} from "../../../../lib/job-runner.js";
 import { getValidAccessToken } from "../../../../lib/oauth.js";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +69,26 @@ export async function POST(request) {
   }
 
   try {
-    // Prefer cached live inventory to avoid duplicate Owned Read charges.
+    // If a delete job is already active, return it — never start a duplicate.
+    if (!previewOnly) {
+      const active = await findActiveDeleteJob(identity.sub);
+      if (active) {
+        if (!isJobWorkerActive(active.id)) {
+          enqueueJob(active.id, identity.sub);
+        }
+        return json({
+          job: active,
+          resumed: true,
+          duplicatePrevented: true,
+          planCount: active.progress?.total || 0,
+          estimatedCostUsd: Number(active.estimated_cost_usd || 0),
+          previewOnly: false,
+          executed: true,
+          note: "An active delete job was already running/stuck; resumed worker and returned live progress. No second job started.",
+        });
+      }
+    }
+
     let inventory = await getCachedInventory(identity.sub);
     let session = null;
 
@@ -90,7 +114,7 @@ export async function POST(request) {
       return json(
         {
           error: "live_inventory_required",
-          message: "Final preview/delete requires the cached live inventory (872 units).",
+          message: "Final preview/delete requires the cached live inventory.",
         },
         400,
       );
@@ -116,7 +140,6 @@ export async function POST(request) {
 
     const estimatedCostUsd = Number((plan.length * COST.interactionDelete).toFixed(2));
 
-    // Live deletes always use the OAuth session for @c2shm7 — never demo simulate.
     if (!previewOnly) {
       if (!session) session = await getValidAccessToken(identity.sub);
       if (!session?.access_token) {
@@ -127,7 +150,6 @@ export async function POST(request) {
       }
     }
 
-    const demo = false;
     const job = await createJob(identity.sub, {
       mode,
       previewOnly,
@@ -137,23 +159,40 @@ export async function POST(request) {
       estimatedCostUsd,
     });
 
-    const finished = await runJob({
-      jobId: job.id,
-      viewerSub: identity.sub,
-      accessToken: session?.access_token || null,
-      userId: session?.x_user_id || inventory.profile?.id || TARGET_USER_ID,
-      inventory,
-      demo,
-    });
+    if (previewOnly) {
+      const finished = await runJob({
+        jobId: job.id,
+        viewerSub: identity.sub,
+        accessToken: session?.access_token || null,
+        userId: session?.x_user_id || inventory.profile?.id || TARGET_USER_ID,
+        inventory,
+        demo: false,
+      });
+      return json({
+        job: finished,
+        estimatedCostUsd,
+        planCount: plan.length,
+        fromCache: Boolean(inventory.fromCache || inventory.cachedAt),
+        previewOnly: true,
+        executed: false,
+      });
+    }
 
+    // Live delete: queue background worker and return immediately for progress polling.
+    await updateJobQueued(job.id);
+    enqueueJob(job.id, identity.sub);
+
+    const started = await getJobFresh(job.id, identity.sub);
     return json({
-      job: finished,
+      job: started,
       estimatedCostUsd,
-      demo,
       planCount: plan.length,
       fromCache: Boolean(inventory.fromCache || inventory.cachedAt),
-      previewOnly,
-      executed: !previewOnly,
+      previewOnly: false,
+      executed: true,
+      async: true,
+      pollUrl: `/api/jobs/${job.id}`,
+      note: "Delete job running in background. Poll pollUrl for real-time progress. Already-deleted ids are skipped on resume.",
       preservation: {
         account: true,
         profile: true,
@@ -163,4 +202,14 @@ export async function POST(request) {
   } catch (err) {
     return json({ error: err.message || "job_failed" }, 500);
   }
+}
+
+async function updateJobQueued(id) {
+  const { updateJob } = await import("../../../../lib/cleaner.js");
+  await updateJob(id, { status: "queued" });
+}
+
+async function getJobFresh(id, viewerSub) {
+  const { getJob } = await import("../../../../lib/cleaner.js");
+  return getJob(id, viewerSub);
 }

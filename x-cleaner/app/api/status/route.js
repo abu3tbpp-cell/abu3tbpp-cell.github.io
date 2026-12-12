@@ -8,6 +8,7 @@ import {
 import { json, requireViewer } from "../../../lib/http.js";
 import { getSession } from "../../../lib/oauth.js";
 import { getCachedInventory } from "../../../lib/inventory-cache.js";
+import { findActiveDeleteJob, isJobWorkerActive } from "../../../lib/job-runner.js";
 import { getCredentialStatus, getSettings } from "../../../lib/secrets-store.js";
 import { buildRetrievalPlan } from "../../../lib/retrieval-plan.js";
 
@@ -96,6 +97,17 @@ export async function GET(request) {
       deleteCostUsd: cachedDeleteCost,
       fromCache: Boolean(cached?.fromCache || cached?.cachedAt),
     },
+    activeDeleteJob: await (async () => {
+      const active = await findActiveDeleteJob(identity.sub);
+      if (!active) return null;
+      return {
+        id: active.id,
+        status: active.status,
+        progress: active.progress,
+        workerActive: isJobWorkerActive(active.id),
+        pollUrl: `/api/jobs/${active.id}`,
+      };
+    })(),
     totalDeletionCost: {
       ...liveCost,
       basedOn:

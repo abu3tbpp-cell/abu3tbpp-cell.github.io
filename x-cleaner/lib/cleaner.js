@@ -140,7 +140,15 @@ async function executeAction(accessToken, userId, unit) {
   return { ok: false, detail: "unknown_action" };
 }
 
-export async function runJob({ jobId, viewerSub, accessToken, userId, inventory, demo }) {
+export async function runJob({
+  jobId,
+  viewerSub,
+  accessToken,
+  userId,
+  inventory,
+  demo,
+  resume = false,
+}) {
   const job = await getJob(jobId, viewerSub);
   if (!job) throw new Error("Job not found");
 
@@ -197,31 +205,48 @@ export async function runJob({ jobId, viewerSub, accessToken, userId, inventory,
     return getJob(jobId, viewerSub);
   }
 
+  // Resume: keep prior ok/skipped results so we do not re-call paid delete APIs.
+  const priorItems = resume && Array.isArray(job.results?.items) ? job.results.items : [];
+  const alreadyDone = new Set(
+    priorItems
+      .filter((i) => i.status === "ok" || i.status === "skipped" || i.status === "simulated_ok")
+      .map((i) => i.id),
+  );
+
+  const results = priorItems.filter((i) => alreadyDone.has(i.id));
+  let ok = results.filter((i) => i.status === "ok" || i.status === "simulated_ok").length;
+  let failed = priorItems.filter((i) => i.status === "failed").length;
+  let skipped = results.filter((i) => i.status === "skipped").length;
+  const startedAt = job.results?.startedAt || nowIso();
+  const totalUnits = Math.max(
+    selectedIds.length || 0,
+    plan.length + alreadyDone.size,
+    plan.length,
+  );
+
   await updateJob(jobId, {
     status: "running",
     progress: {
-      total: plan.length,
-      done: 0,
-      ok: 0,
-      failed: 0,
-      skipped: 0,
+      total: totalUnits,
+      done: ok + failed + skipped,
+      ok,
+      failed,
+      skipped,
       current: null,
+      resumedFrom: alreadyDone.size,
     },
-    results: { items: [], startedAt: nowIso() },
+    results: { items: results, startedAt, resumed: Boolean(resume && alreadyDone.size) },
   });
-
-  const results = [];
-  let ok = 0;
-  let failed = 0;
-  let skipped = 0;
 
   for (let i = 0; i < plan.length; i += 1) {
     const unit = plan[i];
+    if (alreadyDone.has(unit.id)) continue;
+
     await updateJob(jobId, {
       status: "running",
       progress: {
-        total: plan.length,
-        done: i,
+        total: totalUnits,
+        done: ok + failed + skipped,
         ok,
         failed,
         skipped,
@@ -231,7 +256,6 @@ export async function runJob({ jobId, viewerSub, accessToken, userId, inventory,
 
     try {
       if (demo) {
-        // Never call paid APIs in demo mode.
         results.push({ ...unit, status: "simulated_ok", detail: "demo" });
         ok += 1;
       } else {
@@ -242,8 +266,30 @@ export async function runJob({ jobId, viewerSub, accessToken, userId, inventory,
     } catch (error) {
       const status = error?.status;
       if (status === 404) {
+        // Already gone — do not treat as a new billable success path.
         results.push({ ...unit, status: "skipped", detail: "not_found" });
         skipped += 1;
+      } else if (status === 402) {
+        results.push({
+          ...unit,
+          status: "failed",
+          detail: "payment_required_or_out_of_credits",
+        });
+        failed += 1;
+        await updateJob(jobId, {
+          status: "paused_credits",
+          progress: {
+            total: plan.length,
+            done: ok + failed + skipped,
+            ok,
+            failed,
+            skipped,
+            current: unit.id,
+          },
+          results: { items: results, startedAt, pausedAt: nowIso() },
+          error: "X API returned 402 — out of credits or payment required. Progress saved; resume after topping up.",
+        });
+        return getJob(jobId, viewerSub);
       } else {
         results.push({
           ...unit,
@@ -257,22 +303,22 @@ export async function runJob({ jobId, viewerSub, accessToken, userId, inventory,
     await updateJob(jobId, {
       status: "running",
       progress: {
-        total: plan.length,
-        done: i + 1,
+        total: totalUnits,
+        done: ok + failed + skipped,
         ok,
         failed,
         skipped,
         current: unit.id,
       },
-      results: { items: results, startedAt: job.results?.startedAt || nowIso() },
+      results: { items: results, startedAt },
     });
   }
 
   await updateJob(jobId, {
     status: failed && !ok ? "failed" : "completed",
     progress: {
-      total: plan.length,
-      done: plan.length,
+      total: totalUnits,
+      done: ok + failed + skipped,
       ok,
       failed,
       skipped,

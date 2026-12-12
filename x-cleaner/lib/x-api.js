@@ -26,7 +26,11 @@ async function sleep(ms) {
   await new Promise((r) => setTimeout(r, ms));
 }
 
-export async function xFetch(accessToken, path, { method = "GET", body, query } = {}) {
+export async function xFetch(
+  accessToken,
+  path,
+  { method = "GET", body, query, timeoutMs = 30_000 } = {},
+) {
   if (typeof path !== "string" || !path.startsWith("/2/")) {
     throw new XApiError("Only relative /2/* X API paths are allowed", { status: 400 });
   }
@@ -42,14 +46,27 @@ export async function xFetch(accessToken, path, { method = "GET", body, query } 
   let attempt = 0;
   while (true) {
     attempt += 1;
-    const res = await fetch(url, {
-      method,
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        ...(body ? { "Content-Type": "application/json" } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          ...(body ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+    } catch (err) {
+      if (attempt <= 3) {
+        await sleep(1_000 * attempt);
+        continue;
+      }
+      throw new XApiError(err.message || "x_api_timeout", {
+        status: 408,
+        body: { name: err.name },
+      });
+    }
 
     const rateLimit = parseRateLimit(res);
     const text = await res.text();
@@ -60,11 +77,12 @@ export async function xFetch(accessToken, path, { method = "GET", body, query } 
       json = { raw: text };
     }
 
-    if (res.status === 429 && attempt <= 4) {
+    if (res.status === 429 && attempt <= 6) {
       const resetMs = rateLimit?.resetAt
         ? Math.max(1_000, rateLimit.resetAt - Date.now() + 500)
         : Math.min(60_000, 2_000 * attempt);
-      await sleep(resetMs);
+      // Never sleep more than 2 minutes on a single 429.
+      await sleep(Math.min(resetMs, 120_000));
       continue;
     }
 

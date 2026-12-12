@@ -163,9 +163,33 @@ export function Dashboard() {
     setCallbackUrl(`${window.location.origin}/api/auth/callback`);
     (async () => {
       try {
-        await loadStatus();
+        const st = await loadStatus();
         await loadCredMeta();
         await loadCredits();
+        if (st?.activeDeleteJob?.id) {
+          setJob({
+            id: st.activeDeleteJob.id,
+            status: st.activeDeleteJob.status,
+            progress: st.activeDeleteJob.progress,
+            preview_only: false,
+          });
+          setMessage({
+            type: "warn",
+            text: "Active delete job detected — attaching live progress (already-deleted items are skipped).",
+          });
+          setBusy("delete");
+          pollJobUntilDone(st.activeDeleteJob.id)
+            .then(async (finished) => {
+              const p = finished?.progress || {};
+              setMessage({
+                type: finished?.status === "completed" ? "ok" : "warn",
+                text: `Delete job ${finished?.status}: done ${p.done}/${p.total} · ok ${p.ok} · skipped ${p.skipped} · failed ${p.failed}`,
+              });
+              await loadInventory(false);
+            })
+            .catch((err) => setMessage({ type: "danger", text: err.message }))
+            .finally(() => setBusy(""));
+        }
         const params = new URLSearchParams(window.location.search);
         const auth = params.get("auth");
         if (auth === "ok") {
@@ -405,6 +429,33 @@ export function Dashboard() {
     }
   }
 
+  async function pollJobUntilDone(jobId) {
+    let latest = null;
+    for (let i = 0; i < 3600; i += 1) {
+      const res = await fetch(`/api/jobs/${jobId}`, {
+        cache: "no-store",
+        headers: { Accept: "application/json" },
+      });
+      const data = await readJsonResponse(res);
+      if (!res.ok) throw new Error(data.error || "job_poll_failed");
+      latest = data.job;
+      setJob(latest);
+      const st = latest?.status;
+      if (
+        st === "completed" ||
+        st === "failed" ||
+        st === "blocked" ||
+        st === "paused_credits" ||
+        st === "cancelled" ||
+        st === "preview_ready"
+      ) {
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    return latest;
+  }
+
   async function runJob({ previewOnly, mode }) {
     setBusy(previewOnly ? "preview" : "delete");
     setMessage(null);
@@ -450,16 +501,59 @@ export function Dashboard() {
       if (!res.ok) throw new Error(data.message || data.error || "job_failed");
       setJob(data.job);
       setDeletePhrase("");
-      setMessage({
-        type: "ok",
-        text: previewOnly
-          ? `Final preview: ${data.planCount} actions — delete estimate $${data.estimatedCostUsd}. Nothing deleted. Account/profile preserved.`
-          : `Deletion job finished: ${data.planCount} planned — status ${data.job?.status}.`,
-      });
-      if (!previewOnly) {
-        await loadStatus();
-        await loadCredits();
+
+      if (previewOnly) {
+        setMessage({
+          type: "ok",
+          text: `Final preview: ${data.planCount} actions — delete estimate $${data.estimatedCostUsd}. Nothing deleted. Account/profile preserved.`,
+        });
+        return;
       }
+
+      setMessage({
+        type: "warn",
+        text: data.duplicatePrevented
+          ? `Resumed existing delete job (${data.job?.progress?.ok || 0} already done). Live progress updating…`
+          : "Delete job started in background. Live progress updating…",
+      });
+
+      const finished = await pollJobUntilDone(data.job.id);
+      const p = finished?.progress || {};
+      setMessage({
+        type: finished?.status === "completed" ? "ok" : "warn",
+        text: `Delete job ${finished?.status}: done ${p.done}/${p.total} · ok ${p.ok} · skipped ${p.skipped} · failed ${p.failed}. ${
+          finished?.error || ""
+        }`.trim(),
+      });
+      await loadStatus();
+      await loadCredits();
+      await loadInventory(false);
+    } catch (err) {
+      setMessage({ type: "danger", text: err.message });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function resumeStuckDelete() {
+    if (!job?.id || job.preview_only) return;
+    setBusy("delete");
+    try {
+      const res = await fetch(`/api/jobs/${job.id}/resume`, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+      });
+      const data = await readJsonResponse(res);
+      if (!res.ok) throw new Error(data.message || data.error || "resume_failed");
+      setJob(data.job);
+      setMessage({ type: "warn", text: "Resuming delete job — skipping already-deleted ids…" });
+      const finished = await pollJobUntilDone(job.id);
+      const p = finished?.progress || {};
+      setMessage({
+        type: finished?.status === "completed" ? "ok" : "warn",
+        text: `Delete job ${finished?.status}: done ${p.done}/${p.total} · ok ${p.ok} · skipped ${p.skipped} · failed ${p.failed}`,
+      });
+      await loadInventory(false);
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
     } finally {
@@ -981,8 +1075,22 @@ export function Dashboard() {
             </div>
             <div className="sub">
               Progress: {progress.done}/{progress.total} — ok {progress.ok} / failed {progress.failed}{" "}
-              / skipped {progress.skipped} — {job?.status}
+              / skipped {progress.skipped}
+              {progress.resumedFrom ? ` · resumed from ${progress.resumedFrom}` : ""} —{" "}
+              {job?.status}
+              {job?.progress?.current ? ` · current ${job.progress.current}` : ""}
             </div>
+            {job && !job.preview_only && ["running", "queued", "paused_credits"].includes(job.status) ? (
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={!!busy}
+                onClick={resumeStuckDelete}
+                style={{ marginTop: "0.5rem" }}
+              >
+                Resume / continue job
+              </button>
+            ) : null}
           </>
         ) : null}
 
