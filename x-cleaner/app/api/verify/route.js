@@ -1,4 +1,4 @@
-import { hasXCredentials } from "../../../lib/config.js";
+import { hasXCredentials, isPaidApiEnabled } from "../../../lib/config.js";
 import { json, requireViewer } from "../../../lib/http.js";
 import { verifyRemaining } from "../../../lib/inventory.js";
 import { getValidAccessToken } from "../../../lib/oauth.js";
@@ -10,9 +10,10 @@ export async function POST(request) {
   if (error) return error;
 
   try {
-    const session = hasXCredentials()
-      ? await getValidAccessToken(identity.sub)
-      : null;
+    const session =
+      hasXCredentials() && isPaidApiEnabled()
+        ? await getValidAccessToken(identity.sub)
+        : null;
     const report = await verifyRemaining(session?.access_token || null);
     return json(report);
   } catch (err) {

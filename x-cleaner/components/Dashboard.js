@@ -262,20 +262,29 @@ export function Dashboard() {
 
       {message ? <div className={`banner ${message.type}`}>{message.text}</div> : null}
 
-      {!status?.credentialsConfigured ? (
-        <div className="banner warn">
-          <strong>المتطلب التقني الدقيق لتشغيل الحذف الحقيقي:</strong>
-          <ol className="req-list">
-            {(status?.capability?.blockers || []).map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ol>
-          <p style={{ marginBottom: 0 }}>
-            جلسات iOS غير مدعومة رسمياً لنقل الصلاحيات إلى API. استخدم OAuth 2.0 PKCE من جهاز يملك جلسة @c2shm7
-            صالحة. لن يُشترى أي رصيد API دون موافقتك.
-          </p>
-        </div>
-      ) : null}
+      <div className="banner warn">
+        <strong>حالة الأمان والتشغيل:</strong>
+        <ul className="req-list">
+          <li>
+            واجهات مدفوعة:{" "}
+            {status?.capability?.paidApiEnabled ? "مفعّلة" : "مقفل (PAID_X_API_ENABLED≠true)"}
+          </li>
+          <li>
+            الحذف الحقيقي:{" "}
+            {status?.capability?.liveDeletesEnabled
+              ? "مفعّل"
+              : "مقفل (LIVE_DELETES_ENABLED≠true) — لن يُحذف شيء حتى توافق على المعاينة النهائية"}
+          </li>
+          <li>
+            OAuth مع جلسة موجودة: ممكن فقط إن كان متصفح الموافقة يملك كوكيز x.com لـ @c2shm7؛ جلسة تطبيق iOS وحدها لا تكفي. إن طُلب تسجيل دخول جديد وبريد التحقق غير متاح، يتوقف المسار.
+          </li>
+        </ul>
+        <ol className="req-list">
+          {(status?.capability?.blockers || []).map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ol>
+      </div>
 
       <div className="grid">
         <div className="stat">

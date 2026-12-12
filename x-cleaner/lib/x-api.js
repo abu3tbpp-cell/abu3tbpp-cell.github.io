@@ -27,7 +27,10 @@ async function sleep(ms) {
 }
 
 export async function xFetch(accessToken, path, { method = "GET", body, query } = {}) {
-  const url = new URL(path.startsWith("http") ? path : `https://api.x.com${path}`);
+  if (typeof path !== "string" || !path.startsWith("/2/")) {
+    throw new XApiError("Only relative /2/* X API paths are allowed", { status: 400 });
+  }
+  const url = new URL(`https://api.x.com${path}`);
   if (query) {
     for (const [k, v] of Object.entries(query)) {
       if (v === undefined || v === null || v === "") continue;
@@ -121,7 +124,9 @@ export async function paginate(accessToken, path, query, { mapItem, maxPages = 2
   return {
     items,
     pages,
+    readUnits,
     estimatedReadCostUsd: Number((readUnits * COST.postRead).toFixed(4)),
+    estimatedOwnedReadCostUsd: Number((readUnits * COST.ownedRead).toFixed(4)),
   };
 }
 

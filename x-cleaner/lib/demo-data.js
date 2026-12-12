@@ -1,4 +1,8 @@
-import { TARGET_USER_ID, TARGET_USERNAME } from "./config.js";
+import {
+  TARGET_USER_ID,
+  TARGET_USERNAME,
+  estimateCleanupCostUsd,
+} from "./config.js";
 
 /** Sample inventory for local preview when X_CLIENT_ID is unset. Labeled as sample data. */
 export function buildDemoInventory() {
@@ -124,16 +128,19 @@ export function buildDemoInventory() {
       ],
     },
     costEstimate: {
-      currency: "USD",
-      deletes: originals.length + replies.length + reposts.length + likes.length,
-      deleteCostUsd: Number(
-        ((originals.length + replies.length + reposts.length + likes.length) * 0.01).toFixed(2),
-      ),
-      note: "تقدير تجريبي. التكلفة الفعلية تعتمد على أرصدة Developer Console.",
+      ...estimateCleanupCostUsd({
+        posts: originals.length + replies.length + reposts.length + 1,
+        likes: likes.length,
+        includeArchiveSearch: true,
+        archiveHits: 1,
+      }),
+      deletes: originals.length + replies.length + reposts.length + likes.length + 1,
+      note: "تقدير تجريبي على بيانات عيّنة. لا استدعاءات مدفوعة في وضع المعاينة.",
     },
     notes: [
-      "هذه بيانات عيّنة للمعاينة المحلية فقط — ليست حذفاً حقيقياً.",
-      "الحساب الحي يُبلغ عن حوالي 537 منشوراً و345 إعجاباً؛ الجرد الكامل يحتاج OAuth وائتمان API.",
+      "هذه بيانات عيّنة للمعاينة فقط — ليست حذفاً حقيقياً ولا رسوماً على X API.",
+      "الحساب الحي يُبلغ عن حوالي 537 منشوراً و345 إعجاباً؛ الجرد المدفوع يحتاج OAuth + PAID_X_API_ENABLED بعد موافقتك.",
+      "تقدير كامل تقريبي للحساب الحي: قراءة مملوكة ≈ $0.88 + حذف ≈ $8.82 (قبل أرشيف البحث).",
     ],
   };
 }

@@ -1,4 +1,4 @@
-import { COST, TARGET_USERNAME } from "./config.js";
+import { COST, TARGET_USERNAME, estimateCleanupCostUsd } from "./config.js";
 import { buildDemoInventory } from "./demo-data.js";
 import { classifyTweet, paginate, xFetch } from "./x-api.js";
 
@@ -160,12 +160,22 @@ export async function fetchInventory(accessToken, { onProgress } = {}) {
   const gap =
     reported != null ? Math.max(0, reported - fetched - ghostCandidates.length) : null;
 
-  const deleteUnits =
+  const postUnits =
     buckets.originals.length +
     buckets.replies.length +
     buckets.reposts.length +
-    buckets.likes.length +
     buckets.ghostCandidates.length;
+  const likeUnits = buckets.likes.length;
+  const deleteUnits = postUnits + likeUnits;
+  const ownedReadUnits =
+    (postsPage.readUnits || postsPage.items.length) +
+    (likesPage.readUnits || likesPage.items.length);
+  const cost = estimateCleanupCostUsd({
+    posts: postUnits,
+    likes: likeUnits,
+    includeArchiveSearch: Boolean(ghostCandidates.length),
+    archiveHits: ghostCandidates.length,
+  });
 
   return {
     sampleData: false,
@@ -200,15 +210,17 @@ export async function fetchInventory(accessToken, { onProgress } = {}) {
     },
     items: buckets,
     costEstimate: {
-      currency: "USD",
+      ...cost,
       deletes: deleteUnits,
-      deleteCostUsd: Number((deleteUnits * COST.interactionDelete).toFixed(2)),
+      deleteCostUsd: cost.deleteEstimateUsd,
       readCostUsd: Number(
         (
-          (postsPage.estimatedReadCostUsd || 0) + (likesPage.estimatedReadCostUsd || 0)
+          ownedReadUnits * COST.ownedRead +
+          COST.userRead +
+          ghostCandidates.length * COST.postRead
         ).toFixed(4),
       ),
-      note: "Interaction: Delete = $0.01 لكل عملية. لن يُنفَّذ أي حذف دون تأكيد صريح للتكلفة.",
+      note: "Owned Read ≈ $0.001 لمنشوراتك/إعجاباتك؛ Interaction Delete = $0.010. الحذف مقفل حتى موافقتك.",
     },
     notes: [
       ghostNote,

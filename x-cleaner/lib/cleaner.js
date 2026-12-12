@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { COST } from "./config.js";
+import { COST, TARGET_USER_ID, isLiveDeleteEnabled } from "./config.js";
 import { sql } from "./db.js";
 import { xFetch } from "./x-api.js";
 
@@ -148,6 +148,22 @@ export async function runJob({ jobId, viewerSub, accessToken, userId, inventory,
     await updateJob(jobId, {
       status: "blocked",
       error: "الحذف الفعلي يتطلب confirmSpend=true بعد الموافقة على تكلفة API.",
+    });
+    return getJob(jobId, viewerSub);
+  }
+
+  if (!job.preview_only && !isLiveDeleteEnabled()) {
+    await updateJob(jobId, {
+      status: "blocked",
+      error: "LIVE_DELETES_ENABLED مقفل — لن يُنفَّذ أي حذف حقيقي.",
+    });
+    return getJob(jobId, viewerSub);
+  }
+
+  if (!job.preview_only && !demo && String(userId) !== TARGET_USER_ID) {
+    await updateJob(jobId, {
+      status: "blocked",
+      error: "معرّف المستخدم لا يطابق الحساب المملوك @c2shm7.",
     });
     return getJob(jobId, viewerSub);
   }

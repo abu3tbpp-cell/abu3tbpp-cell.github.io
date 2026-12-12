@@ -1,5 +1,10 @@
 import { createJob, planActions, runJob } from "../../../../lib/cleaner.js";
-import { COST, hasXCredentials } from "../../../../lib/config.js";
+import {
+  COST,
+  hasXCredentials,
+  isLiveDeleteEnabled,
+  isPaidApiEnabled,
+} from "../../../../lib/config.js";
 import { json, requireViewer } from "../../../../lib/http.js";
 import { fetchInventory } from "../../../../lib/inventory.js";
 import { getValidAccessToken } from "../../../../lib/oauth.js";
@@ -32,10 +37,23 @@ export async function POST(request) {
     );
   }
 
+  if (!previewOnly && !isLiveDeleteEnabled()) {
+    return json(
+      {
+        error: "live_deletes_locked",
+        message:
+          "الحذف الحقيقي مقفل. LIVE_DELETES_ENABLED و PAID_X_API_ENABLED يجب تفعيلهما بعد موافقتك على المعاينة النهائية.",
+      },
+      403,
+    );
+  }
+
   try {
-    const session = hasXCredentials()
-      ? await getValidAccessToken(identity.sub)
-      : null;
+    const mayUseLive =
+      hasXCredentials() && isPaidApiEnabled()
+        ? await getValidAccessToken(identity.sub)
+        : null;
+    const session = mayUseLive;
     const demo = !session;
     const inventory = await fetchInventory(session?.access_token || null);
 

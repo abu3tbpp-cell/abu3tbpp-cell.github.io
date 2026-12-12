@@ -15,11 +15,20 @@ Private Arabic dashboard that inventories and cleans **your own** X account usin
 
 1. Create an app at [developer.x.com](https://developer.x.com)
 2. Enable **OAuth 2.0**; set callback to `{APP_BASE_URL}/api/auth/callback`
-3. Add secrets: `X_CLIENT_ID`, optional `X_CLIENT_SECRET` (confidential clients), `APP_BASE_URL`
-4. Fund **pay-per-use** credits (Interaction Delete ≈ **$0.01** each) — **only after you approve spend**
-5. Complete OAuth while signed in as **@c2shm7** (use a device/session that already works; iOS app cookies cannot be transferred into the API)
+3. Add secrets: `X_CLIENT_ID`, optional `X_CLIENT_SECRET`, `APP_BASE_URL`
+4. Keep `PAID_X_API_ENABLED` and `LIVE_DELETES_ENABLED` **unset/false** until you approve the final preview
+5. After approval only: set both to `true`, fund pay-per-use credits, then OAuth as **@c2shm7**
 
-**Not supported:** importing an iOS session, browser cookies, archive ZIP without API, or any unofficial scraping.
+**OAuth + existing session:** works only if the **browser** that opens authorize already has an x.com session as @c2shm7. The native iOS X app session alone cannot mint API tokens. If authorize forces a new login needing the inaccessible verification email, OAuth cannot complete.
+
+**Not supported:** importing iOS cookies, scraping, archive ZIP without API, or any security bypass.
+
+## Kill switches (default safe)
+
+| Secret | Effect when unset/false |
+| --- | --- |
+| `PAID_X_API_ENABLED` | Never calls `api.x.com` (demo inventory only) |
+| `LIVE_DELETES_ENABLED` | Blocks irreversible deletes even with `confirmSpend` |
 
 ## Local
 

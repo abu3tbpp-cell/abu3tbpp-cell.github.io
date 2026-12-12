@@ -1,5 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
-import { OAUTH_SCOPES, getClientId, getClientSecret, resolveBaseUrl } from "./config.js";
+import {
+  OAUTH_SCOPES,
+  TARGET_USER_ID,
+  TARGET_USERNAME,
+  getClientId,
+  getClientSecret,
+  resolveBaseUrl,
+} from "./config.js";
 import { sql } from "./db.js";
 
 function base64Url(buffer) {
@@ -108,7 +115,10 @@ export async function exchangeCode(request, { code, state }) {
     ? new Date(Date.now() + Number(token.expires_in) * 1000).toISOString()
     : null;
 
-  if (String(me.username || "").toLowerCase() !== "c2shm7") {
+  const usernameOk =
+    String(me.username || "").toLowerCase() === TARGET_USERNAME.toLowerCase();
+  const idOk = String(me.id || "") === TARGET_USER_ID;
+  if (!usernameOk || !idOk) {
     throw new Error("connected_wrong_account");
   }
 
