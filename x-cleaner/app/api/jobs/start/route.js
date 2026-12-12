@@ -15,6 +15,7 @@ import {
   isJobWorkerActive,
 } from "../../../../lib/job-runner.js";
 import { getValidAccessToken } from "../../../../lib/oauth.js";
+import { xFetch } from "../../../../lib/x-api.js";
 
 export const dynamic = "force-dynamic";
 
@@ -92,9 +93,15 @@ export async function POST(request) {
     let inventory = await getCachedInventory(identity.sub);
     let session = null;
 
+    // Load existing session whenever live work is requested — do not require
+    // re-saving client credentials if a valid OAuth session is already stored.
     if (!previewOnly || body.confirmPaidReads === true) {
-      if ((await hasXCredentials()) && (await isPaidApiEnabled())) {
-        session = await getValidAccessToken(identity.sub);
+      if (await isPaidApiEnabled()) {
+        try {
+          session = await getValidAccessToken(identity.sub);
+        } catch {
+          session = null;
+        }
       }
     }
 
@@ -140,29 +147,78 @@ export async function POST(request) {
 
     const estimatedCostUsd = Number((plan.length * COST.interactionDelete).toFixed(2));
 
+    let creditBudget = null;
+    let creditSnapshot = null;
+
     if (!previewOnly) {
-      if (!(await hasXCredentials())) {
-        return json(
-          {
-            error: "credentials_required",
-            message:
-              "Save X_CLIENT_ID / X_CLIENT_SECRET in the encrypted credentials form, then Connect X before Delete all.",
-          },
-          401,
-        );
+      // Prefer an existing valid OAuth session; only demand client credentials when no session.
+      if (!session) {
+        try {
+          session = await getValidAccessToken(identity.sub);
+        } catch {
+          session = null;
+        }
       }
-      if (!session) session = await getValidAccessToken(identity.sub);
       if (!session?.access_token) {
+        if (!(await hasXCredentials())) {
+          return json(
+            {
+              error: "credentials_required",
+              message:
+                "No active X session. Save X_CLIENT_ID / X_CLIENT_SECRET and Connect X before Delete all.",
+            },
+            401,
+          );
+        }
         return json(
           {
             error: "oauth_required",
-            message: "Reconnect @c2shm7 before deleting. No delete job started.",
+            message: "X session expired. Reconnect @c2shm7 before deleting. No delete job started.",
           },
           401,
         );
       }
       if (String(session.x_user_id) !== TARGET_USER_ID) {
         return json({ error: "wrong_account", message: "Connected account is not @c2shm7." }, 403);
+      }
+
+      try {
+        const { data } = await xFetch(session.access_token, "/2/usage/credits");
+        const row = data?.data || data || {};
+        const total = Number(row.total_balance);
+        const prepaid = Number(row.prepaid_balance);
+        const free = Number(row.free_balance);
+        const totalBalance = Number.isFinite(total)
+          ? total
+          : Math.max(
+              0,
+              (Number.isFinite(prepaid) ? prepaid : 0) + (Number.isFinite(free) ? free : 0),
+            );
+        creditSnapshot = {
+          totalBalanceUsd: totalBalance,
+          prepaidBalanceUsd: Number.isFinite(prepaid) ? prepaid : null,
+          freeBalanceUsd: Number.isFinite(free) ? free : null,
+        };
+        creditBudget = Math.floor(totalBalance / COST.interactionDelete);
+        if (creditBudget <= 0) {
+          return json(
+            {
+              error: "insufficient_credits",
+              message: `Prepaid balance $${totalBalance.toFixed(2)} cannot fund any Interaction Deletes at $${COST.interactionDelete}. Top up credits before resuming.`,
+              credits: creditSnapshot,
+              planCount: plan.length,
+              estimatedCostUsd,
+            },
+            402,
+          );
+        }
+      } catch (err) {
+        // If credits cannot be read, proceed and rely on HTTP 402 pause mid-job.
+        creditSnapshot = {
+          available: false,
+          reason: err?.message || "credits_unreadable",
+          status: err?.status || 0,
+        };
       }
     }
 
@@ -173,6 +229,7 @@ export async function POST(request) {
       categories,
       confirmSpend: previewOnly ? false : confirmSpend,
       estimatedCostUsd,
+      creditBudget,
     });
 
     if (previewOnly) {
@@ -209,7 +266,12 @@ export async function POST(request) {
       executed: true,
       async: true,
       pollUrl: `/api/jobs/${job.id}`,
-      note: "Delete job running in background. Poll pollUrl every ~0.5s for live progress. Known-deleted and 404 ids are skipped without a second successful delete charge path.",
+      credits: creditSnapshot,
+      creditBudget,
+      note:
+        creditBudget != null
+          ? `Delete job running. Soft credit cap ${creditBudget} Interaction Deletes from live prepaid balance; pauses before overspend. Known-deleted ids are skipped.`
+          : "Delete job running in background. Poll pollUrl for live progress. Pauses on HTTP 402 if credits run out.",
       preservation: {
         account: true,
         profile: true,

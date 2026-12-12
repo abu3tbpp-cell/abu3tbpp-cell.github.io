@@ -79,6 +79,7 @@ async function processJob(jobId, viewerSub) {
     inventory,
     demo: false,
     resume: true,
+    refreshAccessToken: async () => getValidAccessToken(viewerSub),
   });
 
   // Prune successfully deleted units from cache so retries don't re-bill.
@@ -123,7 +124,9 @@ export async function findActiveDeleteJob(viewerSub) {
       (j) =>
         j.viewer_sub === viewerSub &&
         !j.preview_only &&
-        ["queued", "running", "paused_credits"].includes(j.status),
+        ["queued", "running", "paused_credits", "paused_auth", "paused_rate_limit"].includes(
+          j.status,
+        ),
     )
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   return rows[0] || null;

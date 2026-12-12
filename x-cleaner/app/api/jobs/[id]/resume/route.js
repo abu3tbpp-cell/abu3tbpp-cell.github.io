@@ -22,6 +22,12 @@ export async function POST(request, context) {
     return json({ job, resumed: false, note: "Job already finished." });
   }
 
+  // Clear transient pause locks so the worker can continue.
+  if (["paused_credits", "paused_auth", "paused_rate_limit", "running"].includes(job.status)) {
+    const { updateJob } = await import("../../../../../lib/cleaner.js");
+    await updateJob(id, { status: "queued", error: null });
+  }
+
   const active = isJobWorkerActive(id);
   if (!active) enqueueJob(id, identity.sub);
 

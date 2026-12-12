@@ -448,6 +448,8 @@ export function Dashboard() {
         st === "failed" ||
         st === "blocked" ||
         st === "paused_credits" ||
+        st === "paused_auth" ||
+        st === "paused_rate_limit" ||
         st === "cancelled" ||
         (isPreview && st === "preview_ready")
       ) {
