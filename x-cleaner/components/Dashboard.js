@@ -21,6 +21,48 @@ function flattenItems(inventory) {
   ];
 }
 
+/**
+ * Safari often reports HTML/timeout bodies as:
+ * "The string did not match the expected pattern."
+ * when response.json() fails. Parse text safely instead.
+ */
+async function readJsonResponse(res) {
+  const text = await res.text();
+  const trimmed = (text || "").trim();
+  if (!trimmed) {
+    throw new Error(`Empty response (HTTP ${res.status})`);
+  }
+  if (trimmed.startsWith("<!") || trimmed.startsWith("<html")) {
+    throw new Error(
+      `Server returned HTML instead of JSON (HTTP ${res.status}). Usually a tunnel timeout — retry; cached inventory will be used if available.`,
+    );
+  }
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    throw new Error(
+      `Invalid JSON from ${res.url || "API"} (HTTP ${res.status}). Safari pattern error usually means a non-JSON/proxy body.`,
+    );
+  }
+}
+
+function formatWhen(iso) {
+  if (!iso) return "—";
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString("en-GB", { timeZone: "Asia/Riyadh" });
+  } catch {
+    return String(iso);
+  }
+}
+
+function safeHref(url) {
+  if (typeof url !== "string") return "#";
+  if (url.startsWith("https://") || url.startsWith("http://")) return url;
+  return "#";
+}
+
 export function Dashboard() {
   const [status, setStatus] = useState(null);
   const [inventory, setInventory] = useState(null);
@@ -45,10 +87,15 @@ export function Dashboard() {
   const [clientIdInput, setClientIdInput] = useState("");
   const [clientSecretInput, setClientSecretInput] = useState("");
   const [credMeta, setCredMeta] = useState(null);
+  const [listPage, setListPage] = useState(0);
+  const LIST_PAGE_SIZE = 75;
 
   const loadStatus = useCallback(async () => {
-    const res = await fetch("/api/status", { cache: "no-store" });
-    const data = await res.json();
+    const res = await fetch("/api/status", {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
+    const data = await readJsonResponse(res);
     if (res.status === 401 && data.error === "login_required") {
       setNeedsLogin(true);
       throw new Error("login_required");
@@ -60,9 +107,12 @@ export function Dashboard() {
   }, []);
 
   const loadCredMeta = useCallback(async () => {
-    const res = await fetch("/api/config/credentials", { cache: "no-store" });
+    const res = await fetch("/api/config/credentials", {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+    });
     if (res.status === 401) return null;
-    const data = await res.json();
+    const data = await readJsonResponse(res);
     if (!res.ok) return null;
     setCredMeta(data);
     if (data.callbackUrl) setCallbackUrl(data.callbackUrl);
@@ -73,11 +123,19 @@ export function Dashboard() {
     setBusy("inventory");
     setMessage(null);
     try {
-      const q = paid ? "?confirmPaidReads=true" : "";
-      const res = await fetch(`/api/inventory${q}`, { cache: "no-store" });
-      const data = await res.json();
+      // Prefer server cache first (no X charges). Only request a live refresh when
+      // paid confirm is checked and no cache was returned.
+      const res = await fetch(
+        paid ? "/api/inventory?confirmPaidReads=true" : "/api/inventory",
+        {
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        },
+      );
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.hint || data.error || "inventory_failed");
       setInventory(data);
+      setListPage(0);
       const all = flattenItems(data).map((i) => i.id);
       setSelected(new Set(all));
       const liveBlocked = data.liveBlocked || data.paidReadsSkipped;
@@ -85,10 +143,12 @@ export function Dashboard() {
         type: liveBlocked ? "warn" : "ok",
         text: liveBlocked
           ? "Demo data disabled. List is empty until a confirmed live inventory run (needs API credits). Deletes stay locked."
-          : `Live inventory loaded: ${all.length} units from X API. Deletes remain locked.`,
+          : data.fromCache
+            ? `Inventory from cache: ${all.length} units (no new X read charges). Deletes remain locked.`
+            : `Live inventory loaded: ${all.length} units from X API (now cached). Deletes remain locked.`,
       });
     } catch (err) {
-      setMessage({ type: "danger", text: err.message });
+      setMessage({ type: "danger", text: err.message || String(err) });
     } finally {
       setBusy("");
     }
@@ -130,10 +190,10 @@ export function Dashboard() {
     try {
       const res = await fetch("/api/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ password: loginPassword }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || "login_failed");
       setNeedsLogin(false);
       setLoginPassword("");
@@ -155,14 +215,14 @@ export function Dashboard() {
     try {
       const res = await fetch("/api/config/credentials", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           clientId: clientIdInput,
           clientSecret: clientSecretInput,
           appBaseUrl: window.location.origin,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || "save_failed");
       setClientIdInput("");
       setClientSecretInput("");
@@ -186,10 +246,10 @@ export function Dashboard() {
     try {
       const res = await fetch("/api/config/gates", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ paidApiApproved: true, confirmCost: true }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.message || data.error || "gate_failed");
       await loadStatus();
       setMessage({
@@ -255,9 +315,18 @@ export function Dashboard() {
           "Save X_CLIENT_ID in the encrypted credentials form below first.",
         );
       }
-      const res = await fetch("/api/auth/start", { method: "POST" });
-      const data = await res.json();
+      const res = await fetch("/api/auth/start", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+      });
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.message || data.error || "auth_start_failed");
+      if (
+        typeof data.authorizeUrl !== "string" ||
+        !data.authorizeUrl.startsWith("https://")
+      ) {
+        throw new Error("Invalid OAuth authorize URL from server");
+      }
       window.location.href = data.authorizeUrl;
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
@@ -298,7 +367,7 @@ export function Dashboard() {
 
       const res = await fetch("/api/jobs/start", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
           previewOnly: true,
           mode,
@@ -308,7 +377,7 @@ export function Dashboard() {
           estimatedCostUsd: Number(selectedDeleteCost),
         }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.message || data.error || "job_failed");
       setJob(data.job);
       setMessage({
@@ -327,10 +396,10 @@ export function Dashboard() {
     try {
       const res = await fetch("/api/verify", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({ confirmPaidReads }),
       });
-      const data = await res.json();
+      const data = await readJsonResponse(res);
       if (!res.ok) throw new Error(data.error || "verify_failed");
       setVerify(data);
       setMessage({
@@ -350,6 +419,13 @@ export function Dashboard() {
   const progress = job?.progress || null;
   const pct =
     progress?.total > 0 ? Math.round((100 * (progress.done || 0)) / progress.total) : 0;
+
+  const pagedItems = useMemo(() => {
+    const start = listPage * LIST_PAGE_SIZE;
+    return visibleItems.slice(start, start + LIST_PAGE_SIZE);
+  }, [visibleItems, listPage, LIST_PAGE_SIZE]);
+
+  const listPageCount = Math.max(1, Math.ceil(visibleItems.length / LIST_PAGE_SIZE));
 
   if (needsLogin) {
     return (
@@ -730,9 +806,34 @@ export function Dashboard() {
           </>
         ) : null}
 
+        {visibleItems.length > LIST_PAGE_SIZE ? (
+          <div className="toolbar">
+            <button
+              className="btn btn-ghost"
+              type="button"
+              disabled={listPage <= 0}
+              onClick={() => setListPage((p) => Math.max(0, p - 1))}
+            >
+              Previous
+            </button>
+            <span className="sub">
+              Page {listPage + 1}/{listPageCount} · showing {pagedItems.length} of{" "}
+              {visibleItems.length}
+            </span>
+            <button
+              className="btn btn-ghost"
+              type="button"
+              disabled={listPage >= listPageCount - 1}
+              onClick={() => setListPage((p) => Math.min(listPageCount - 1, p + 1))}
+            >
+              Next
+            </button>
+          </div>
+        ) : null}
+
         <div className="list">
-          {visibleItems.map((item) => (
-            <label className="item" key={item.id}>
+          {pagedItems.map((item) => (
+            <label className="item" key={`${item.category}-${item.id}`}>
               <input
                 type="checkbox"
                 checked={selected.has(item.id)}
@@ -741,9 +842,9 @@ export function Dashboard() {
               <div>
                 <div>{item.text || "(بدون نص)"}</div>
                 <div className="meta">
-                  {item.createdAt ? new Date(item.createdAt).toLocaleString("ar-SA") : "—"}
+                  {formatWhen(item.createdAt)}
                   {" · "}
-                  <a href={item.url} target="_blank" rel="noreferrer">
+                  <a href={safeHref(item.url)} target="_blank" rel="noreferrer">
                     فتح
                   </a>
                   {item.reason ? ` · ${item.reason}` : ""}
@@ -767,7 +868,7 @@ export function Dashboard() {
       {verify ? (
         <section className="panel">
           <h2>Remaining report</h2>
-          <p className="sub">{new Date(verify.fetchedAt).toLocaleString("ar-SA")}</p>
+          <p className="sub">{formatWhen(verify.fetchedAt)}</p>
           <div className="grid">
             <div className="stat">
               <b>{verify.remaining?.originals ?? 0}</b>
