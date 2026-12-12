@@ -38,13 +38,14 @@ export async function beginOAuth(request, viewerSub) {
   const redirectUri = `${resolveBaseUrl(request)}/api/auth/callback`;
 
   await sql(
-    `insert into oauth_states (state, viewer_sub, code_verifier)
-     values ($1, $2, $3)
+    `insert into oauth_states (state, viewer_sub, code_verifier, redirect_uri)
+     values ($1, $2, $3, $4)
      on conflict (state) do update set
        viewer_sub = excluded.viewer_sub,
        code_verifier = excluded.code_verifier,
+       redirect_uri = excluded.redirect_uri,
        created_at = now()`,
-    [state, viewerSub, verifier],
+    [state, viewerSub, verifier, redirectUri],
   );
 
   const url = new URL("https://x.com/i/oauth2/authorize");
@@ -86,7 +87,7 @@ async function tokenRequest(body) {
 
 export async function exchangeCode(request, { code, state }) {
   const rows = await sql(
-    "select viewer_sub, code_verifier from oauth_states where state = $1",
+    "select viewer_sub, code_verifier, redirect_uri from oauth_states where state = $1",
     [state],
   );
   const row = rows[0];
@@ -94,7 +95,8 @@ export async function exchangeCode(request, { code, state }) {
 
   await sql("delete from oauth_states where state = $1", [state]);
 
-  const redirectUri = `${resolveBaseUrl(request)}/api/auth/callback`;
+  const redirectUri =
+    row.redirect_uri || `${resolveBaseUrl(request)}/api/auth/callback`;
   const body = new URLSearchParams({
     code,
     grant_type: "authorization_code",

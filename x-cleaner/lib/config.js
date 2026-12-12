@@ -54,17 +54,12 @@ export function getClientSecret() {
 
 /**
  * Public base URL for OAuth redirect_uri exact match.
- * Prefer APP_BASE_URL; required when the app is published.
+ * Prefer APP_BASE_URL, then browser Origin (present on app-initiated fetches).
+ * For OAuth callbacks from X, prefer the redirect_uri stored with the state.
  */
 export function resolveBaseUrl(request) {
   const configured = process.env.APP_BASE_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
-
-  if ((process.env.CURSOR_APP_ID?.trim() || "") !== "") {
-    throw new Error(
-      "APP_BASE_URL must be set on the published app so OAuth redirect_uri matches exactly",
-    );
-  }
 
   const origin = request.headers.get("origin");
   if (origin) return origin.replace(/\/$/, "");
@@ -72,6 +67,13 @@ export function resolveBaseUrl(request) {
   const url = new URL(request.url);
   if (url.hostname === "127.0.0.1" || url.hostname === "localhost") {
     return `${url.protocol}//${url.host}`;
+  }
+
+  // Published hosts: request.url may be the provider address, not the public app URL.
+  if ((process.env.CURSOR_APP_ID?.trim() || "") !== "") {
+    throw new Error(
+      "APP_BASE_URL must be set (or Origin present) so OAuth redirect_uri matches exactly",
+    );
   }
 
   return `${url.protocol}//${url.host}`;

@@ -1,8 +1,20 @@
-import { authCapability, hasXCredentials } from "../../../lib/config.js";
+import {
+  authCapability,
+  estimateCleanupCostUsd,
+  hasXCredentials,
+  isLiveDeleteEnabled,
+  isPaidApiEnabled,
+} from "../../../lib/config.js";
 import { json, requireViewer } from "../../../lib/http.js";
 import { getSession } from "../../../lib/oauth.js";
 
 export const dynamic = "force-dynamic";
+
+/** Public metrics previously observed for @c2shm7 — used for pre-approval cost totals without paid reads. */
+const KNOWN_METRICS = {
+  tweetCount: 537,
+  likeCount: 345,
+};
 
 export async function GET(request) {
   const { identity, error } = await requireViewer(request);
@@ -10,6 +22,10 @@ export async function GET(request) {
 
   const session = await getSession(identity.sub);
   const capability = authCapability();
+  const fullCleanCost = estimateCleanupCostUsd({
+    posts: KNOWN_METRICS.tweetCount,
+    likes: KNOWN_METRICS.likeCount,
+  });
 
   return json({
     viewer: {
@@ -26,7 +42,20 @@ export async function GET(request) {
         }
       : null,
     credentialsConfigured: hasXCredentials(),
+    connectReady: hasXCredentials(),
+    paidApiEnabled: isPaidApiEnabled(),
+    liveDeletesEnabled: isLiveDeleteEnabled(),
     capability,
+    knownMetrics: KNOWN_METRICS,
+    totalDeletionCost: {
+      ...fullCleanCost,
+      basedOn: "profile counters for @c2shm7 (537 posts + 345 likes)",
+      chargedYet: false,
+      deletesLocked: !isLiveDeleteEnabled(),
+      readsLocked: !isPaidApiEnabled(),
+      headlineUsd: fullCleanCost.totalEstimateUsd,
+      deletionOnlyUsd: fullCleanCost.deleteEstimateUsd,
+    },
     preservation: {
       account: "محفوظ",
       followers: "محفوظ",

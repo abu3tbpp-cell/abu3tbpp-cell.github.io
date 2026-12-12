@@ -13,7 +13,7 @@ export async function POST(request) {
       {
         error: "missing_credentials",
         message:
-          "يلزم X_CLIENT_ID من Developer Console. لا يمكن استخدام جلسة iOS مباشرة مع واجهات X الرسمية.",
+          "Connect X Account needs X_CLIENT_ID in App Secrets (from developer.x.com). Register callback {origin}/api/auth/callback. iOS app sessions cannot be imported.",
       },
       400,
     );

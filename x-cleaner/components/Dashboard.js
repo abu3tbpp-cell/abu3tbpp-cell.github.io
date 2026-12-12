@@ -37,6 +37,7 @@ export function Dashboard() {
   const [job, setJob] = useState(null);
   const [verify, setVerify] = useState(null);
   const [confirmSpend, setConfirmSpend] = useState(false);
+  const [callbackUrl, setCallbackUrl] = useState("");
 
   const loadStatus = useCallback(async () => {
     const res = await fetch("/api/status", { cache: "no-store" });
@@ -59,7 +60,7 @@ export function Dashboard() {
       setMessage({
         type: data.sampleData ? "warn" : "ok",
         text: data.sampleData
-          ? "وضع المعاينة: بيانات عيّنة لأن بيانات اعتماد X API غير مهيأة أو لم يُربط الحساب بعد."
+          ? "معاينة بدون رسوم: بيانات عيّنة. الجرد الحي مقفل حتى توافق وتفعّل PAID_X_API_ENABLED."
           : "تم جلب الجرد الحي من X API.",
       });
     } catch (err) {
@@ -70,13 +71,17 @@ export function Dashboard() {
   }, []);
 
   useEffect(() => {
+    setCallbackUrl(`${window.location.origin}/api/auth/callback`);
     (async () => {
       try {
         await loadStatus();
         const params = new URLSearchParams(window.location.search);
         const auth = params.get("auth");
         if (auth === "ok") {
-          setMessage({ type: "ok", text: "تم ربط حساب X بنجاح عبر OAuth 2.0." });
+          setMessage({
+            type: "ok",
+            text: "Connected: X account authorized via OAuth 2.0. No deletes or paid reads yet.",
+          });
           window.history.replaceState({}, "", "/");
         } else if (auth === "error") {
           setMessage({
@@ -103,10 +108,18 @@ export function Dashboard() {
     return out;
   }, [inventory, categories]);
 
-  const estimatedCost = useMemo(() => {
-    const n = visibleItems.filter((i) => selected.has(i.id)).length;
-    return (n * 0.01).toFixed(2);
-  }, [visibleItems, selected]);
+  const selectedCount = useMemo(
+    () => visibleItems.filter((i) => selected.has(i.id)).length,
+    [visibleItems, selected],
+  );
+
+  const selectedDeleteCost = useMemo(
+    () => (selectedCount * 0.01).toFixed(2),
+    [selectedCount],
+  );
+
+  const totalCost = status?.totalDeletionCost;
+  const liveDeletesLocked = !status?.liveDeletesEnabled;
 
   function toggleOne(id) {
     setSelected((prev) => {
@@ -131,6 +144,11 @@ export function Dashboard() {
   async function connectX() {
     setBusy("auth");
     try {
+      if (!status?.connectReady) {
+        throw new Error(
+          "Add X_CLIENT_ID (and X_CLIENT_SECRET if confidential) in App Secrets, register the callback URL in developer.x.com, then retry Connect X Account.",
+        );
+      }
       const res = await fetch("/api/auth/start", { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || data.error || "auth_start_failed");
@@ -166,32 +184,30 @@ export function Dashboard() {
         throw new Error("حدّد عنصراً واحداً على الأقل.");
       }
 
-      if (!previewOnly && !confirmSpend) {
-        throw new Error("فعّل تأكيد التكلفة قبل الحذف الفعلي.");
+      if (!previewOnly) {
+        throw new Error(
+          "Live deletion is locked until you approve. LIVE_DELETES_ENABLED stays off.",
+        );
       }
 
       const res = await fetch("/api/jobs/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          previewOnly,
+          previewOnly: true,
           mode,
           selectedIds,
           categories,
-          confirmSpend: previewOnly ? false : confirmSpend,
-          estimatedCostUsd: Number(estimatedCost),
+          confirmSpend: false,
+          estimatedCostUsd: Number(selectedDeleteCost),
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || data.error || "job_failed");
       setJob(data.job);
       setMessage({
-        type: previewOnly ? "ok" : data.demo ? "warn" : "ok",
-        text: previewOnly
-          ? `معاينة جاهزة: ${data.planCount} عنصراً — تقدير التكلفة $${data.estimatedCostUsd}`
-          : data.demo
-            ? `تشغيل تجريبي فقط (بدون حذف حقيقي): ${data.planCount} عنصراً.`
-            : `اكتمل التنفيذ: ${data.planCount} عنصراً.`,
+        type: "ok",
+        text: `Preview only: ${data.planCount} items — selected delete estimate $${data.estimatedCostUsd}. Nothing deleted.`,
       });
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
@@ -207,7 +223,12 @@ export function Dashboard() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "verify_failed");
       setVerify(data);
-      setMessage({ type: "ok", text: "تم التحقق من المحتوى المتبقي." });
+      setMessage({
+        type: data.sampleData ? "warn" : "ok",
+        text: data.sampleData
+          ? "Verify used sample data (paid reads locked)."
+          : "تم التحقق من المحتوى المتبقي.",
+      });
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
     } finally {
@@ -224,66 +245,121 @@ export function Dashboard() {
       <header className="topbar">
         <div className="brand">
           <strong>منظّف حساب X</strong>
-          <span>خاص بـ @{status?.capability?.targetUsername || "c2shm7"} — واجهات رسمية فقط</span>
+          <span>Private cleaner for @{status?.capability?.targetUsername || "c2shm7"}</span>
         </div>
         <span className={`pill ${status?.xConnected ? "ok" : "warn"}`}>
           {status?.xConnected
-            ? `مرتبط: @${status.xUser?.username}`
-            : status?.credentialsConfigured
-              ? "بانتظار OAuth"
-              : "وضع معاينة / بلا اعتمادات"}
+            ? `Connected: @${status.xUser?.username}`
+            : status?.connectReady
+              ? "Ready to connect"
+              : "Needs X_CLIENT_ID"}
         </span>
       </header>
 
       <section className="hero">
-        <h1>نظّف المحتوى مع الإبقاء على الحساب</h1>
+        <h1>X Account Cleaner</h1>
         <p>
-          جرد المنشورات والردود والإعادات والإعجابات، معاينة قبل الحذف، دفعات مع تتبّع وحدود المعدّل،
-          ثم تحقق مما تبقّى — دون تعطيل الحساب أو المساس بالمتابعين أو الاسم أو Premium+ أو الصورة أو النبذة.
+          Authorize @c2shm7, review the full deletion cost, then preview items.
+          Nothing is deleted and no API charges run until you explicitly approve.
         </p>
         <div className="hero-actions">
           {!status?.xConnected ? (
-            <button className="btn btn-primary" disabled={!!busy} onClick={connectX}>
-              ربط X عبر OAuth
+            <button
+              className="btn btn-primary"
+              disabled={!!busy}
+              onClick={connectX}
+              type="button"
+            >
+              {busy === "auth" ? "Connecting…" : "Connect X Account"}
             </button>
           ) : (
-            <button className="btn btn-ghost" disabled={!!busy} onClick={logoutX}>
-              فصل الجلسة
+            <button className="btn btn-ghost" disabled={!!busy} onClick={logoutX} type="button">
+              Disconnect X
             </button>
           )}
-          <button className="btn btn-ghost" disabled={!!busy} onClick={loadInventory}>
-            {busy === "inventory" ? "جارٍ الجرد…" : "تحديث الجرد"}
+          <button className="btn btn-ghost" disabled={!!busy} onClick={loadInventory} type="button">
+            {busy === "inventory" ? "Loading…" : "Refresh inventory"}
           </button>
-          <button className="btn btn-ghost" disabled={!!busy} onClick={runVerify}>
-            التحقق مما تبقّى
+          <button className="btn btn-ghost" disabled={!!busy} onClick={runVerify} type="button">
+            Verify remaining
           </button>
         </div>
       </section>
 
       {message ? <div className={`banner ${message.type}`}>{message.text}</div> : null}
 
-      <div className="banner warn">
-        <strong>حالة الأمان والتشغيل:</strong>
-        <ul className="req-list">
-          <li>
-            واجهات مدفوعة:{" "}
-            {status?.capability?.paidApiEnabled ? "مفعّلة" : "مقفل (PAID_X_API_ENABLED≠true)"}
-          </li>
-          <li>
-            الحذف الحقيقي:{" "}
-            {status?.capability?.liveDeletesEnabled
-              ? "مفعّل"
-              : "مقفل (LIVE_DELETES_ENABLED≠true) — لن يُحذف شيء حتى توافق على المعاينة النهائية"}
-          </li>
-          <li>
-            OAuth مع جلسة موجودة: ممكن فقط إن كان متصفح الموافقة يملك كوكيز x.com لـ @c2shm7؛ جلسة تطبيق iOS وحدها لا تكفي. إن طُلب تسجيل دخول جديد وبريد التحقق غير متاح، يتوقف المسار.
-          </li>
-        </ul>
+      <section className="panel">
+        <h2>Total deletion cost (before approval)</h2>
+        <p className="sub">
+          Based on @c2shm7 profile counters: {status?.knownMetrics?.tweetCount ?? 537} posts +{" "}
+          {status?.knownMetrics?.likeCount ?? 345} likes. No credits charged yet.
+        </p>
+        <div className="grid">
+          <div className="stat">
+            <b>${totalCost?.deletionOnlyUsd?.toFixed?.(2) ?? totalCost?.deletionOnlyUsd ?? "8.82"}</b>
+            <span>Deletes only ($0.01 each)</span>
+          </div>
+          <div className="stat">
+            <b>${totalCost?.inventoryReadEstimateUsd ?? "0.89"}</b>
+            <span>Inventory reads (owned)</span>
+          </div>
+          <div className="stat">
+            <b>${totalCost?.headlineUsd ?? "9.71"}</b>
+            <span>Total estimate</span>
+          </div>
+          <div className="stat">
+            <b>{liveDeletesLocked ? "LOCKED" : "OPEN"}</b>
+            <span>Live deletes</span>
+          </div>
+        </div>
+        <div className="banner ok">
+          Charged so far: $0.00 — paid reads and deletes remain locked until you approve.
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Connect setup</h2>
+        <p className="sub">
+          Create an OAuth 2.0 app at developer.x.com, add the callback below, then set App Secrets.
+          OAuth itself does not delete content and does not inventory (no paid reads while locked).
+        </p>
         <ol className="req-list">
-          {(status?.capability?.blockers || []).map((b) => (
-            <li key={b}>{b}</li>
-          ))}
+          <li>
+            Callback URL to register:{" "}
+            <code style={{ color: "var(--steel)" }}>{callbackUrl || "…/api/auth/callback"}</code>
+          </li>
+          <li>
+            Secrets: <code>X_CLIENT_ID</code>, optional <code>X_CLIENT_SECRET</code>, optional{" "}
+            <code>APP_BASE_URL</code> = this site origin
+          </li>
+          <li>
+            Keep <code>PAID_X_API_ENABLED</code> and <code>LIVE_DELETES_ENABLED</code> unset until you
+            approve the final preview
+          </li>
+          <li>
+            Open Connect X Account in a browser already signed into x.com as @c2shm7 if possible
+          </li>
         </ol>
+        {!status?.connectReady ? (
+          <div className="banner warn">
+            Connect X Account is wired, but needs <code>X_CLIENT_ID</code> in{" "}
+            <a href="https://cursor.com/dashboard/apps/security/secrets" target="_blank" rel="noreferrer">
+              Apps → App Secrets
+            </a>
+            . After you save it, reload and press the button.
+          </div>
+        ) : (
+          <div className="banner ok">
+            Credentials detected. Press <strong>Connect X Account</strong> to authorize.
+          </div>
+        )}
+      </section>
+
+      <div className="banner warn">
+        <strong>Safety:</strong> paid API{" "}
+        {status?.paidApiEnabled ? "ON" : "OFF"} · live deletes{" "}
+        {status?.liveDeletesEnabled ? "ON" : "OFF (default)"} · selection delete estimate $
+        {selectedDeleteCost}
       </div>
 
       <div className="grid">
@@ -306,24 +382,10 @@ export function Dashboard() {
       </div>
 
       <section className="panel">
-        <h2>الحفاظ على الحساب</h2>
+        <h2>Preview only (no deletion)</h2>
         <p className="sub">
-          التطبيق يستدعي فقط حذف المحتوى / إلغاء الإعجاب / إلغاء إعادة النشر. لا توجد مسارات لتعطيل الحساب أو تغيير الملف الشخصي.
-        </p>
-        <div className="checks">
-          {Object.entries(status?.preservation || {}).map(([k, v]) => (
-            <label key={k}>
-              <input type="checkbox" checked readOnly /> {k}: {v}
-            </label>
-          ))}
-        </div>
-      </section>
-
-      <section className="panel">
-        <h2>الجرد والمعاينة</h2>
-        <p className="sub">
-          حدّد الفئات والعناصر، شغّل المعاينة أولاً، ثم الحذف بعد تأكيد التكلفة المقدّرة
-          (${estimatedCost} تقريباً بـ $0.01 لكل عملية حذف تفاعل).
+          Selected delete estimate: ${selectedDeleteCost}. Full-account total remains $
+          {totalCost?.headlineUsd ?? "9.71"} until you approve.
         </p>
 
         <div className="checks">
@@ -345,32 +407,25 @@ export function Dashboard() {
         </div>
 
         <div className="toolbar">
-          <button className="btn btn-ghost" onClick={() => selectVisible(true)}>
-            تحديد الظاهر
+          <button className="btn btn-ghost" onClick={() => selectVisible(true)} type="button">
+            Select visible
           </button>
-          <button className="btn btn-ghost" onClick={() => selectVisible(false)}>
-            إلغاء تحديد الظاهر
+          <button className="btn btn-ghost" onClick={() => selectVisible(false)} type="button">
+            Clear visible
           </button>
           <button
             className="btn btn-primary"
             disabled={!!busy}
             onClick={() => runJob({ previewOnly: true, mode: "selected" })}
+            type="button"
           >
-            {busy === "preview" ? "معاينة…" : "معاينة قبل الحذف"}
+            {busy === "preview" ? "Preview…" : "Preview selection"}
           </button>
-          <button
-            className="btn btn-danger"
-            disabled={!!busy || !confirmSpend}
-            onClick={() => runJob({ previewOnly: false, mode: "selected" })}
-          >
-            {busy === "delete" ? "تنفيذ…" : "حذف المحدّد"}
+          <button className="btn btn-danger" disabled type="button" title="Locked until you approve">
+            Delete selected (locked)
           </button>
-          <button
-            className="btn btn-danger"
-            disabled={!!busy || !confirmSpend}
-            onClick={() => runJob({ previewOnly: false, mode: "all" })}
-          >
-            حذف كل الفئات المفعّلة
+          <button className="btn btn-danger" disabled type="button" title="Locked until you approve">
+            Delete all (locked)
           </button>
         </div>
 
@@ -379,9 +434,11 @@ export function Dashboard() {
             type="checkbox"
             checked={confirmSpend}
             onChange={(e) => setConfirmSpend(e.target.checked)}
+            disabled
           />
           <span>
-            أوافق على استهلاك أرصدة X API pay-per-use للحذف الفعلي (تقدير ${estimatedCost}). لن يُنفَّذ الحذف دون هذا التأكيد.
+            Spend confirmation disabled until you approve the final preview (total ~$
+            {totalCost?.headlineUsd ?? "9.71"}).
           </span>
         </label>
 
@@ -391,8 +448,8 @@ export function Dashboard() {
               <i style={{ width: `${pct}%` }} />
             </div>
             <div className="sub">
-              التقدم: {progress.done}/{progress.total} — نجح {progress.ok} / فشل {progress.failed} / تخطّي{" "}
-              {progress.skipped} — الحالة: {job?.status}
+              Progress: {progress.done}/{progress.total} — ok {progress.ok} / failed {progress.failed}{" "}
+              / skipped {progress.skipped} — {job?.status}
             </div>
           </>
         ) : null}
@@ -420,60 +477,39 @@ export function Dashboard() {
             </label>
           ))}
           {!visibleItems.length ? (
-            <div className="banner">لا عناصر في الفئات المحددة بعد. حدّث الجرد أو فعّل فئات أخرى.</div>
+            <div className="banner">No items in selected categories.</div>
           ) : null}
         </div>
       </section>
 
-      {inventory?.notes?.length ? (
-        <section className="panel">
-          <h2>ملاحظات الجرد</h2>
-          <ul className="req-list">
-            {inventory.notes.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-          {inventory.counts?.profileTweetCountReported != null ? (
-            <p className="sub">
-              عداد الملف المُبلَّغ: {inventory.counts.profileTweetCountReported} — المجلوب من الخط الزمني:{" "}
-              {inventory.counts.timelineFetched}
-              {inventory.counts.unresolvedGapEstimate
-                ? ` — فجوة تقديرية غير محلولة: ${inventory.counts.unresolvedGapEstimate}`
-                : ""}
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
       {verify ? (
         <section className="panel">
-          <h2>تقرير المتبقي</h2>
-          <p className="sub">آخر تحقق: {new Date(verify.fetchedAt).toLocaleString("ar-SA")}</p>
+          <h2>Remaining report</h2>
+          <p className="sub">{new Date(verify.fetchedAt).toLocaleString("ar-SA")}</p>
           <div className="grid">
             <div className="stat">
               <b>{verify.remaining?.originals ?? 0}</b>
-              <span>أصلية متبقية</span>
+              <span>أصلية</span>
             </div>
             <div className="stat">
               <b>{verify.remaining?.replies ?? 0}</b>
-              <span>ردود متبقية</span>
+              <span>ردود</span>
             </div>
             <div className="stat">
               <b>{verify.remaining?.reposts ?? 0}</b>
-              <span>إعادات متبقية</span>
+              <span>إعادات</span>
             </div>
             <div className="stat">
               <b>{verify.remaining?.likes ?? 0}</b>
-              <span>إعجابات متبقية</span>
+              <span>إعجابات</span>
             </div>
           </div>
         </section>
       ) : null}
 
       <p className="footer-note">
-        دعم الحالة PSDM-1123206 خارج نطاق هذا التطبيق. لا يُعاد فتح استكشاف البريد/الأرشيف غير الناجح هنا.
-        المسار الوحيد للتنفيذ: Developer Console → OAuth 2.0 PKCE → أرصدة pay-per-use بموافقتك.
-        {status?.viewer?.simulated ? " المعاينة المحلية تعرض هوية Cursor محاكاة." : ""}
+        Private Cursor app · deletes and paid inventory locked · PSDM-1123206 out of scope here.
+        {status?.viewer?.simulated ? " Local preview uses a simulated Cursor viewer." : ""}
       </p>
     </div>
   );
