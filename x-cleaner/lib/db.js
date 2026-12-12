@@ -32,10 +32,10 @@ export async function sql(text, params = []) {
 }
 
 async function startLocal() {
+  // Persist on disk for the private tunnel so encrypted credentials survive restarts.
   const dataDir =
-    process.env.NODE_ENV === "production"
-      ? undefined
-      : path.join(process.cwd(), ".pglite");
+    process.env.PGLITE_DATA_DIR?.trim() ||
+    path.join(process.cwd(), ".pglite");
   const db = new PGlite(dataDir);
   try {
     await db.exec(

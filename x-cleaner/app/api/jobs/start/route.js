@@ -37,12 +37,12 @@ export async function POST(request) {
     );
   }
 
-  if (!previewOnly && !isLiveDeleteEnabled()) {
+  if (!previewOnly && !(await isLiveDeleteEnabled())) {
     return json(
       {
         error: "live_deletes_locked",
         message:
-          "الحذف الحقيقي مقفل. LIVE_DELETES_ENABLED و PAID_X_API_ENABLED يجب تفعيلهما بعد موافقتك على المعاينة النهائية.",
+          "الحذف الحقيقي مقفل حتى موافقتك النهائية على الجرد والتكلفة.",
       },
       403,
     );
@@ -51,7 +51,9 @@ export async function POST(request) {
   try {
     const confirmPaidReads = body.confirmPaidReads === true;
     const mayUseLive =
-      hasXCredentials() && isPaidApiEnabled() && confirmPaidReads
+      (await hasXCredentials()) &&
+      (await isPaidApiEnabled()) &&
+      confirmPaidReads
         ? await getValidAccessToken(identity.sub)
         : null;
     const session = mayUseLive;

@@ -8,12 +8,12 @@ export async function POST(request) {
   const { identity, error } = await requireViewer(request);
   if (error) return error;
 
-  if (!hasXCredentials()) {
+  if (!(await hasXCredentials())) {
     return json(
       {
         error: "missing_credentials",
         message:
-          "Connect X Account needs X_CLIENT_ID in App Secrets (from developer.x.com). Register callback {origin}/api/auth/callback. iOS app sessions cannot be imported.",
+          "Save X_CLIENT_ID (and X_CLIENT_SECRET if confidential) in the in-app encrypted credentials form, register the callback URL in developer.x.com, then retry Connect X Account.",
       },
       400,
     );

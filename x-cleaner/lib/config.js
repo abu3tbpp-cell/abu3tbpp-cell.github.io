@@ -1,3 +1,9 @@
+import {
+  getCredentialStatus,
+  getSettings,
+  loadOAuthCredentials,
+} from "./secrets-store.js";
+
 export const TARGET_USERNAME = "c2shm7";
 export const TARGET_USER_ID = "1435771951646220295";
 
@@ -22,44 +28,58 @@ export const COST = {
   likeRead: 0.001,
 };
 
-export function hasXCredentials() {
-  return Boolean(process.env.X_CLIENT_ID?.trim());
+export async function hasXCredentials() {
+  const status = await getCredentialStatus();
+  if (status.configured) return true;
+  const creds = await loadOAuthCredentials();
+  return Boolean(creds?.clientId);
 }
 
 /**
- * Master kill switch. Until set to "true", the app never calls api.x.com
- * (no inventory reads, no deletes) even if OAuth secrets exist.
+ * Master kill switch for live api.x.com inventory/verify.
+ * Env PAID_X_API_ENABLED=true OR owner-approved flag in encrypted settings.
+ * Does not unlock irreversible deletes.
  */
-export function isPaidApiEnabled() {
-  return String(process.env.PAID_X_API_ENABLED || "").toLowerCase() === "true";
+export async function isPaidApiEnabled() {
+  if (String(process.env.PAID_X_API_ENABLED || "").toLowerCase() === "true") {
+    return true;
+  }
+  const settings = await getSettings();
+  return settings.paidApiApproved === true;
 }
 
 /**
- * Second gate for irreversible deletes. Requires PAID_X_API_ENABLED too.
+ * Second gate for irreversible deletes. Requires paid API AND LIVE_DELETES_ENABLED.
+ * Cannot be enabled from the UI until final owner approval path is used later.
  */
-export function isLiveDeleteEnabled() {
+export async function isLiveDeleteEnabled() {
+  const paid = await isPaidApiEnabled();
   return (
-    isPaidApiEnabled() &&
+    paid &&
     String(process.env.LIVE_DELETES_ENABLED || "").toLowerCase() === "true"
   );
 }
 
-export function getClientId() {
-  return process.env.X_CLIENT_ID?.trim() || "";
+export async function getClientId() {
+  const creds = await loadOAuthCredentials();
+  return creds?.clientId || "";
 }
 
-export function getClientSecret() {
-  return process.env.X_CLIENT_SECRET?.trim() || "";
+export async function getClientSecret() {
+  const creds = await loadOAuthCredentials();
+  return creds?.clientSecret || "";
 }
 
 /**
  * Public base URL for OAuth redirect_uri exact match.
- * Prefer APP_BASE_URL, then browser Origin (present on app-initiated fetches).
- * For OAuth callbacks from X, prefer the redirect_uri stored with the state.
+ * Prefer env APP_BASE_URL, then encrypted settings, then request Origin.
  */
-export function resolveBaseUrl(request) {
+export async function resolveBaseUrl(request) {
   const configured = process.env.APP_BASE_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
+
+  const settings = await getSettings();
+  if (settings.appBaseUrl) return String(settings.appBaseUrl).replace(/\/$/, "");
 
   const origin = request.headers.get("origin");
   if (origin) return origin.replace(/\/$/, "");
@@ -69,7 +89,6 @@ export function resolveBaseUrl(request) {
     return `${url.protocol}//${url.host}`;
   }
 
-  // Published hosts: request.url may be the provider address, not the public app URL.
   if ((process.env.CURSOR_APP_ID?.trim() || "") !== "") {
     throw new Error(
       "APP_BASE_URL must be set (or Origin present) so OAuth redirect_uri matches exactly",
@@ -114,48 +133,41 @@ export function estimateCleanupCostUsd({
   };
 }
 
-export function authCapability() {
-  const ready = hasXCredentials();
-  const paidEnabled = isPaidApiEnabled();
-  const liveDeletes = isLiveDeleteEnabled();
+export async function authCapability() {
+  const ready = await hasXCredentials();
+  const paidEnabled = await isPaidApiEnabled();
+  const liveDeletes = await isLiveDeleteEnabled();
+  const credStatus = await getCredentialStatus();
+  const settings = await getSettings();
   return {
     ready,
     mode: ready && paidEnabled ? "live_reads_allowed" : "demo",
     paidApiEnabled: paidEnabled,
     liveDeletesEnabled: liveDeletes,
+    credentialsSource: credStatus.source,
+    appBaseUrl: settings.appBaseUrl || process.env.APP_BASE_URL?.trim() || null,
     targetUsername: TARGET_USERNAME,
     targetUserId: TARGET_USER_ID,
-    requiredSecrets: [
-      "X_CLIENT_ID",
-      "X_CLIENT_SECRET",
-      "APP_BASE_URL",
-      "PAID_X_API_ENABLED",
-      "LIVE_DELETES_ENABLED",
-    ],
     scopes: OAUTH_SCOPES.split(" "),
     iosSessionSupported: false,
     oauthWithExistingBrowserSession: {
       possible: true,
       condition:
-        "Only if the same browser cookie jar already has an active x.com session as @c2shm7 (e.g. Safari already logged in). Native X iOS app cookies alone are not an API auth method.",
+        "Only if the same browser cookie jar already has an active x.com session as @c2shm7.",
       failsWhen:
-        "Authorize page forces a fresh login and that login requires the inaccessible verification email.",
+        "Authorize page forces a fresh login and that login requires verification email.",
     },
-    iosSessionReason:
-      "جلسات تطبيق iOS الأصلية لا تُحوَّل إلى رموز X API. OAuth عبر متصفح يشارك كوكيز x.com قد يعمل إن كانت الجلسة موجودة مسبقاً بدون طلب بريد التحقق.",
     blockers: [
       !ready
-        ? "أضف X_CLIENT_ID (وX_CLIENT_SECRET إن لزم) من developer.x.com"
+        ? "أدخل X_CLIENT_ID (وX_CLIENT_SECRET إن لزم) من واجهة الإعدادات داخل التطبيق"
         : null,
-      "اضبط APP_BASE_URL ليطابق Callback: {APP_BASE_URL}/api/auth/callback",
+      "اضبط Callback في developer.x.com على: {APP_BASE_URL}/api/auth/callback",
       !paidEnabled
-        ? "PAID_X_API_ENABLED غير مفعّل — لن تُستدعَى api.x.com ولن تُحصَّل أي تكلفة"
+        ? "القراءات المدفوعة مقفلة حتى توافق صراحةً على التكلفة من لوحة التحكم"
         : null,
       !liveDeletes
-        ? "LIVE_DELETES_ENABLED غير مفعّل — الحذف الحقيقي مقفل حتى موافقتك النهائية"
+        ? "الحذف الحقيقي مقفل حتى موافقتك النهائية"
         : null,
-      "أرصدة pay-per-use تُشترى فقط بعد موافقتك الصريحة على التكلفة",
-      "أكمل OAuth من متصفح يملك جلسة @c2shm7 صالحة على x.com",
     ].filter(Boolean),
     endpoints: {
       deletePost: "DELETE /2/tweets/:id",

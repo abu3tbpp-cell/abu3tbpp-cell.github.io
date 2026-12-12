@@ -28,14 +28,14 @@ export function createState() {
 }
 
 export async function beginOAuth(request, viewerSub) {
-  const clientId = getClientId();
+  const clientId = await getClientId();
   if (!clientId) {
     throw new Error("X_CLIENT_ID is not configured");
   }
 
   const { verifier, challenge } = createPkcePair();
   const state = createState();
-  const redirectUri = `${resolveBaseUrl(request)}/api/auth/callback`;
+  const redirectUri = `${await resolveBaseUrl(request)}/api/auth/callback`;
 
   await sql(
     `insert into oauth_states (state, viewer_sub, code_verifier, redirect_uri)
@@ -61,8 +61,8 @@ export async function beginOAuth(request, viewerSub) {
 }
 
 async function tokenRequest(body) {
-  const clientId = getClientId();
-  const clientSecret = getClientSecret();
+  const clientId = await getClientId();
+  const clientSecret = await getClientSecret();
   const headers = { "Content-Type": "application/x-www-form-urlencoded" };
 
   if (clientSecret) {
@@ -103,7 +103,7 @@ export async function exchangeCode(request, { code, state, expectedViewerSub }) 
   await sql("delete from oauth_states where state = $1", [state]);
 
   const redirectUri =
-    row.redirect_uri || `${resolveBaseUrl(request)}/api/auth/callback`;
+    row.redirect_uri || `${await resolveBaseUrl(request)}/api/auth/callback`;
   const body = new URLSearchParams({
     code,
     grant_type: "authorization_code",

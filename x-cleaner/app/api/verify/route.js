@@ -19,14 +19,15 @@ export async function POST(request) {
   const confirmPaidReads = body.confirmPaidReads === true;
 
   try {
-    const wantLive =
-      hasXCredentials() && isPaidApiEnabled() && confirmPaidReads;
-    if (hasXCredentials() && isPaidApiEnabled() && !confirmPaidReads) {
+    const creds = await hasXCredentials();
+    const paidOn = await isPaidApiEnabled();
+    const wantLive = creds && paidOn && confirmPaidReads;
+    if (creds && paidOn && !confirmPaidReads) {
       const report = await verifyRemaining(null);
       return json({
         ...report,
         paidReadsSkipped: true,
-        note: "Live verify requires confirmPaidReads=true while PAID_X_API_ENABLED is on.",
+        note: "Live verify requires confirmPaidReads=true after you approve paid reads.",
       });
     }
 
@@ -39,7 +40,7 @@ export async function POST(request) {
       maxArchivePages: 5,
     });
     return json(report);
-  } catch (err) {
+  } catch {
     return json({ error: "verify_failed" }, 500);
   }
 }

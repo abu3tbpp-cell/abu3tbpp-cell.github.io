@@ -38,9 +38,13 @@ export function Dashboard() {
   const [verify, setVerify] = useState(null);
   const [confirmSpend, setConfirmSpend] = useState(false);
   const [confirmPaidReads, setConfirmPaidReads] = useState(false);
+  const [confirmCostGate, setConfirmCostGate] = useState(false);
   const [callbackUrl, setCallbackUrl] = useState("");
   const [needsLogin, setNeedsLogin] = useState(false);
   const [loginPassword, setLoginPassword] = useState("");
+  const [clientIdInput, setClientIdInput] = useState("");
+  const [clientSecretInput, setClientSecretInput] = useState("");
+  const [credMeta, setCredMeta] = useState(null);
 
   const loadStatus = useCallback(async () => {
     const res = await fetch("/api/status", { cache: "no-store" });
@@ -52,6 +56,16 @@ export function Dashboard() {
     if (!res.ok) throw new Error(data.error || "status_failed");
     setNeedsLogin(false);
     setStatus(data);
+    return data;
+  }, []);
+
+  const loadCredMeta = useCallback(async () => {
+    const res = await fetch("/api/config/credentials", { cache: "no-store" });
+    if (res.status === 401) return null;
+    const data = await res.json();
+    if (!res.ok) return null;
+    setCredMeta(data);
+    if (data.callbackUrl) setCallbackUrl(data.callbackUrl);
     return data;
   }, []);
 
@@ -70,7 +84,7 @@ export function Dashboard() {
         type: data.sampleData || data.paidReadsSkipped ? "warn" : "ok",
         text:
           data.sampleData || data.paidReadsSkipped
-            ? "معاينة بدون رسوم: بيانات عيّنة. فعّل تأكيد القراءة المدفوعة فقط بعد الموافقة."
+            ? "معاينة بدون رسوم: بيانات عيّنة. وافق على القراءات المدفوعة فقط بعد مراجعة التكلفة."
             : "تم جلب الجرد الحي من X API.",
       });
     } catch (err) {
@@ -85,12 +99,13 @@ export function Dashboard() {
     (async () => {
       try {
         await loadStatus();
+        await loadCredMeta();
         const params = new URLSearchParams(window.location.search);
         const auth = params.get("auth");
         if (auth === "ok") {
           setMessage({
             type: "ok",
-            text: "Connected: X account authorized via OAuth 2.0. No deletes or paid reads yet.",
+            text: "Connected: X account authorized. Verified as @c2shm7. Deletes and paid reads stay locked until you approve.",
           });
           window.history.replaceState({}, "", "/");
         } else if (auth === "error") {
@@ -107,7 +122,7 @@ export function Dashboard() {
         }
       }
     })();
-  }, [loadInventory, loadStatus]);
+  }, [loadCredMeta, loadInventory, loadStatus]);
 
   async function submitLogin(e) {
     e.preventDefault();
@@ -123,8 +138,64 @@ export function Dashboard() {
       setNeedsLogin(false);
       setLoginPassword("");
       await loadStatus();
+      await loadCredMeta();
       await loadInventory(false);
       setMessage({ type: "ok", text: "Private access granted. Deletes remain locked." });
+    } catch (err) {
+      setMessage({ type: "danger", text: err.message });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function saveCredentials(e) {
+    e.preventDefault();
+    setBusy("creds");
+    setMessage(null);
+    try {
+      const res = await fetch("/api/config/credentials", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          clientId: clientIdInput,
+          clientSecret: clientSecretInput,
+          appBaseUrl: window.location.origin,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "save_failed");
+      setClientIdInput("");
+      setClientSecretInput("");
+      setCredMeta(data);
+      if (data.callbackUrl) setCallbackUrl(data.callbackUrl);
+      await loadStatus();
+      setMessage({
+        type: "ok",
+        text: "Credentials encrypted and stored server-side. Register the callback URL below in developer.x.com, then Connect X Account.",
+      });
+    } catch (err) {
+      setMessage({ type: "danger", text: err.message });
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function approvePaidReads() {
+    setBusy("gates");
+    setMessage(null);
+    try {
+      const res = await fetch("/api/config/gates", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paidApiApproved: true, confirmCost: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || "gate_failed");
+      await loadStatus();
+      setMessage({
+        type: "ok",
+        text: "Paid inventory/verify reads unlocked. Live deletes remain locked. Check confirm paid reads, then Refresh inventory.",
+      });
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
     } finally {
@@ -181,7 +252,7 @@ export function Dashboard() {
     try {
       if (!status?.connectReady) {
         throw new Error(
-          "Add X_CLIENT_ID (and X_CLIENT_SECRET if confidential) in App Secrets, register the callback URL in developer.x.com, then retry Connect X Account.",
+          "Save X_CLIENT_ID in the encrypted credentials form below first.",
         );
       }
       const res = await fetch("/api/auth/start", { method: "POST" });
@@ -221,7 +292,7 @@ export function Dashboard() {
 
       if (!previewOnly) {
         throw new Error(
-          "Live deletion is locked until you approve. LIVE_DELETES_ENABLED stays off.",
+          "Live deletion is locked until you approve the final inventory and cost.",
         );
       }
 
@@ -323,21 +394,21 @@ export function Dashboard() {
             ? `Connected: @${status.xUser?.username}`
             : status?.connectReady
               ? "Ready to connect"
-              : "Needs X_CLIENT_ID"}
+              : "Needs credentials"}
         </span>
       </header>
 
       <section className="hero">
         <h1>X Account Cleaner</h1>
         <p>
-          Authorize @c2shm7, review the full deletion cost, then preview items.
-          Nothing is deleted and no API charges run until you explicitly approve.
+          Save OAuth credentials here, authorize @c2shm7, review cost and inventory, then approve
+          before any paid reads or deletes.
         </p>
         <div className="hero-actions">
           {!status?.xConnected ? (
             <button
               className="btn btn-primary"
-              disabled={!!busy}
+              disabled={!!busy || !status?.connectReady}
               onClick={connectX}
               type="button"
             >
@@ -374,15 +445,77 @@ export function Dashboard() {
             type="checkbox"
             checked={confirmPaidReads}
             onChange={(e) => setConfirmPaidReads(e.target.checked)}
+            disabled={!status?.paidApiEnabled}
           />
           <span>
-            Confirm paid X API inventory/verify reads (only after you approve spend). Leave unchecked
-            for free sample data.
+            Confirm paid X API inventory/verify reads for this request (enabled only after cost
+            approval below).
           </span>
         </label>
       </section>
 
       {message ? <div className={`banner ${message.type}`}>{message.text}</div> : null}
+
+      <section className="panel">
+        <h2>Encrypted OAuth credentials</h2>
+        <p className="sub">
+          Enter Client ID and Client Secret from your X developer app. Values are AES-256-GCM
+          encrypted server-side and never returned to the browser after save.
+        </p>
+        <form
+          onSubmit={saveCredentials}
+          style={{ display: "grid", gap: "0.75rem", maxWidth: 520 }}
+        >
+          <input
+            type="text"
+            value={clientIdInput}
+            onChange={(e) => setClientIdInput(e.target.value)}
+            placeholder="X_CLIENT_ID"
+            autoComplete="off"
+            required
+            style={{
+              padding: "0.75rem 1rem",
+              borderRadius: 14,
+              border: "1px solid var(--line)",
+              background: "rgba(0,0,0,0.35)",
+              color: "var(--text)",
+            }}
+          />
+          <input
+            type="password"
+            value={clientSecretInput}
+            onChange={(e) => setClientSecretInput(e.target.value)}
+            placeholder="X_CLIENT_SECRET (if confidential client)"
+            autoComplete="new-password"
+            style={{
+              padding: "0.75rem 1rem",
+              borderRadius: 14,
+              border: "1px solid var(--line)",
+              background: "rgba(0,0,0,0.35)",
+              color: "var(--text)",
+            }}
+          />
+          <button className="btn btn-primary" type="submit" disabled={!!busy}>
+            {busy === "creds" ? "Encrypting…" : "Save encrypted credentials"}
+          </button>
+        </form>
+        <div className="banner ok" style={{ marginTop: "1rem" }}>
+          Status:{" "}
+          {status?.connectReady || credMeta?.configured
+            ? `configured (${credMeta?.clientIdHint || status?.credentialStatus?.clientIdHint || "••••"}${
+                credMeta?.hasClientSecret || status?.credentialStatus?.hasClientSecret
+                  ? ", secret present"
+                  : ", public client"
+              })`
+            : "not configured"}
+        </div>
+        <p className="sub" style={{ marginTop: "0.75rem" }}>
+          Callback URL (must match developer.x.com exactly):
+        </p>
+        <code style={{ color: "var(--steel)", wordBreak: "break-all" }}>
+          {callbackUrl || "…/api/auth/callback"}
+        </code>
+      </section>
 
       <section className="panel">
         <h2>Total deletion cost (before approval)</h2>
@@ -409,52 +542,42 @@ export function Dashboard() {
           </div>
         </div>
         <div className="banner ok">
-          Charged so far: $0.00 — paid reads and deletes remain locked until you approve.
+          Charged so far: $0.00 — live deletes remain locked until final approval.
         </div>
-      </section>
-
-      <section className="panel">
-        <h2>Connect setup</h2>
-        <p className="sub">
-          Create an OAuth 2.0 app at developer.x.com, add the callback below, then set App Secrets.
-          OAuth itself does not delete content and does not inventory (no paid reads while locked).
-        </p>
-        <ol className="req-list">
-          <li>
-            Callback URL to register:{" "}
-            <code style={{ color: "var(--steel)" }}>{callbackUrl || "…/api/auth/callback"}</code>
-          </li>
-          <li>
-            Secrets: <code>X_CLIENT_ID</code>, optional <code>X_CLIENT_SECRET</code>, optional{" "}
-            <code>APP_BASE_URL</code> = this site origin
-          </li>
-          <li>
-            Keep <code>PAID_X_API_ENABLED</code> and <code>LIVE_DELETES_ENABLED</code> unset until you
-            approve the final preview
-          </li>
-          <li>
-            Open Connect X Account in a browser already signed into x.com as @c2shm7 if possible
-          </li>
-        </ol>
-        {!status?.connectReady ? (
-          <div className="banner warn">
-            Connect X Account is wired, but needs <code>X_CLIENT_ID</code> in{" "}
-            <a href="https://cursor.com/dashboard/apps/security/secrets" target="_blank" rel="noreferrer">
-              Apps → App Secrets
-            </a>
-            . After you save it, reload and press the button.
+        {!status?.paidApiEnabled ? (
+          <div style={{ marginTop: "1rem" }}>
+            <label style={{ display: "flex", gap: "0.5rem", alignItems: "flex-start" }}>
+              <input
+                type="checkbox"
+                checked={confirmCostGate}
+                onChange={(e) => setConfirmCostGate(e.target.checked)}
+              />
+              <span>
+                I understand inventory/verify reads may cost ~$
+                {totalCost?.inventoryReadEstimateUsd ?? "0.89"} and I approve unlocking paid reads
+                only (not deletes).
+              </span>
+            </label>
+            <button
+              className="btn btn-primary"
+              type="button"
+              style={{ marginTop: "0.75rem" }}
+              disabled={!!busy || !confirmCostGate}
+              onClick={approvePaidReads}
+            >
+              {busy === "gates" ? "Unlocking…" : "Unlock paid inventory reads"}
+            </button>
           </div>
         ) : (
-          <div className="banner ok">
-            Credentials detected. Press <strong>Connect X Account</strong> to authorize.
+          <div className="banner warn" style={{ marginTop: "1rem" }}>
+            Paid inventory reads unlocked. Live deletes still locked.
           </div>
         )}
       </section>
 
       <div className="banner warn">
-        <strong>Safety:</strong> paid API{" "}
-        {status?.paidApiEnabled ? "ON" : "OFF"} · live deletes{" "}
-        {status?.liveDeletesEnabled ? "ON" : "OFF (default)"} · selection delete estimate $
+        Safety: paid API {status?.paidApiEnabled ? "ON" : "OFF"} · live deletes{" "}
+        {status?.liveDeletesEnabled ? "ON" : "OFF"} · selection delete estimate $
         {selectedDeleteCost}
       </div>
 
@@ -604,8 +727,8 @@ export function Dashboard() {
       ) : null}
 
       <p className="footer-note">
-        Private Cursor app · deletes and paid inventory locked · PSDM-1123206 out of scope here.
-        {status?.viewer?.simulated ? " Local preview uses a simulated Cursor viewer." : ""}
+        Private tunnel · credentials encrypted at rest · live deletes locked until your final
+        approval · account profile fields are never modified.
       </p>
     </div>
   );

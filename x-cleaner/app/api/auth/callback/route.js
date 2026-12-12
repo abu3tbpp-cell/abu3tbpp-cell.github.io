@@ -9,12 +9,12 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function homeBase(request, redirectUri) {
+async function homeBase(request, redirectUri) {
   if (redirectUri) {
     return redirectUri.replace(/\/api\/auth\/callback\/?$/, "");
   }
   try {
-    return resolveBaseUrl(request);
+    return await resolveBaseUrl(request);
   } catch {
     const configured = process.env.APP_BASE_URL?.trim();
     if (configured) return configured.replace(/\/$/, "");
@@ -42,24 +42,24 @@ export async function GET(request) {
 
   let base;
   try {
-    base = resolveBaseUrl(request);
+    base = await resolveBaseUrl(request);
   } catch {
     base = process.env.APP_BASE_URL?.trim()?.replace(/\/$/, "") || "";
   }
 
-  const redirectError = (reason) => {
-    const target = base || homeBase(request, null);
+  const redirectError = async (reason) => {
+    const target = base || (await homeBase(request, null));
     return Response.redirect(
       `${target}/?auth=error&reason=${encodeURIComponent(reason)}`,
       302,
     );
   };
 
-  if (oauthError) return redirectError(oauthError);
-  if (!code || !state) return redirectError("missing_code");
+  if (oauthError) return await redirectError(oauthError);
+  if (!code || !state) return await redirectError("missing_code");
 
   const viewer = await resolveViewer(request);
-  if (!viewer) return redirectError("private_login_required");
+  if (!viewer) return await redirectError("private_login_required");
 
   try {
     const result = await exchangeCode(request, {
@@ -67,10 +67,10 @@ export async function GET(request) {
       state,
       expectedViewerSub: viewer.sub,
     });
-    const target = homeBase(request, result.redirectUri);
+    const target = await homeBase(request, result.redirectUri);
     return Response.redirect(`${target}/?auth=ok`, 302);
   } catch (err) {
-    const target = base || homeBase(request, null);
+    const target = base || (await homeBase(request, null));
     return Response.redirect(
       `${target}/?auth=error&reason=${encodeURIComponent(err.message || "exchange_failed")}`,
       302,

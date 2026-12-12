@@ -7,6 +7,7 @@ import {
 } from "../../../lib/config.js";
 import { json, requireViewer } from "../../../lib/http.js";
 import { getSession } from "../../../lib/oauth.js";
+import { getCredentialStatus } from "../../../lib/secrets-store.js";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +22,11 @@ export async function GET(request) {
   if (error) return error;
 
   const session = await getSession(identity.sub);
-  const capability = authCapability();
+  const capability = await authCapability();
+  const credsReady = await hasXCredentials();
+  const paidOn = await isPaidApiEnabled();
+  const liveOn = await isLiveDeleteEnabled();
+  const credStatus = await getCredentialStatus();
   const fullCleanCost = estimateCleanupCostUsd({
     posts: KNOWN_METRICS.tweetCount,
     likes: KNOWN_METRICS.likeCount,
@@ -41,18 +46,23 @@ export async function GET(request) {
           name: session.x_name,
         }
       : null,
-    credentialsConfigured: hasXCredentials(),
-    connectReady: hasXCredentials(),
-    paidApiEnabled: isPaidApiEnabled(),
-    liveDeletesEnabled: isLiveDeleteEnabled(),
+    credentialsConfigured: credsReady,
+    connectReady: credsReady,
+    credentialStatus: {
+      source: credStatus.source,
+      clientIdHint: credStatus.clientIdHint,
+      hasClientSecret: credStatus.hasClientSecret,
+    },
+    paidApiEnabled: paidOn,
+    liveDeletesEnabled: liveOn,
     capability,
     knownMetrics: KNOWN_METRICS,
     totalDeletionCost: {
       ...fullCleanCost,
       basedOn: "profile counters for @c2shm7 (537 posts + 345 likes)",
       chargedYet: false,
-      deletesLocked: !isLiveDeleteEnabled(),
-      readsLocked: !isPaidApiEnabled(),
+      deletesLocked: !liveOn,
+      readsLocked: !paidOn,
       headlineUsd: fullCleanCost.totalEstimateUsd,
       deletionOnlyUsd: fullCleanCost.deleteEstimateUsd,
     },

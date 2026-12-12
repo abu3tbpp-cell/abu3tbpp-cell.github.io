@@ -152,7 +152,7 @@ export async function runJob({ jobId, viewerSub, accessToken, userId, inventory,
     return getJob(jobId, viewerSub);
   }
 
-  if (!job.preview_only && !isLiveDeleteEnabled()) {
+  if (!job.preview_only && !(await isLiveDeleteEnabled())) {
     await updateJob(jobId, {
       status: "blocked",
       error: "LIVE_DELETES_ENABLED مقفل — لن يُنفَّذ أي حذف حقيقي.",

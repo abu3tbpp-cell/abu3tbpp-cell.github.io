@@ -13,22 +13,21 @@ export async function GET(request) {
   const confirmPaidReads = url.searchParams.get("confirmPaidReads") === "true";
 
   try {
-    const wantLive =
-      hasXCredentials() && isPaidApiEnabled() && confirmPaidReads;
-    if (hasXCredentials() && isPaidApiEnabled() && !confirmPaidReads) {
-      // Stay on free sample inventory until the viewer explicitly confirms paid reads.
+    const creds = await hasXCredentials();
+    const paidOn = await isPaidApiEnabled();
+    const wantLive = creds && paidOn && confirmPaidReads;
+    if (creds && paidOn && !confirmPaidReads) {
       const inventory = await fetchInventory(null);
       return json({
         ...inventory,
         paidReadsSkipped: true,
-        note: "Live inventory requires confirmPaidReads=true while PAID_X_API_ENABLED is on.",
+        note: "Live inventory requires confirmPaidReads=true after you approve paid reads.",
       });
     }
 
     const session = wantLive
       ? await getValidAccessToken(identity.sub)
       : null;
-    // Only this viewer's own stored X tokens may be used for paid reads.
     const inventory = await fetchInventory(session?.access_token || null, {
       maxPostPages: 40,
       maxLikePages: 40,
