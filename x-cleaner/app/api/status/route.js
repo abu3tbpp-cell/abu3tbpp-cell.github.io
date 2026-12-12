@@ -8,6 +8,7 @@ import {
 import { json, requireViewer } from "../../../lib/http.js";
 import { getSession } from "../../../lib/oauth.js";
 import { getCredentialStatus } from "../../../lib/secrets-store.js";
+import { buildRetrievalPlan } from "../../../lib/retrieval-plan.js";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,12 @@ export async function GET(request) {
   const fullCleanCost = estimateCleanupCostUsd({
     posts: KNOWN_METRICS.tweetCount,
     likes: KNOWN_METRICS.likeCount,
+  });
+
+  const retrievalPlan = buildRetrievalPlan({
+    xConnected: Boolean(session),
+    paidApiEnabled: paidOn,
+    liveDeletesEnabled: liveOn,
   });
 
   return json({
@@ -55,6 +62,8 @@ export async function GET(request) {
     },
     paidApiEnabled: paidOn,
     liveDeletesEnabled: liveOn,
+    demoDataEnabled: false,
+    retrievalPlan,
     capability,
     knownMetrics: KNOWN_METRICS,
     totalDeletionCost: {

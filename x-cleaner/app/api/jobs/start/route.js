@@ -59,9 +59,10 @@ export async function POST(request) {
     const session = mayUseLive;
     const demo = !session;
     const inventory = await fetchInventory(session?.access_token || null, {
-      maxPostPages: 40,
-      maxLikePages: 40,
-      maxArchivePages: 5,
+      blockReason: demo ? "preview_without_live_inventory" : undefined,
+      blockDetail: demo
+        ? "Preview used empty inventory (demo disabled). Unlock paid reads and confirmPaidReads for a live plan."
+        : undefined,
     });
 
     const categories = body.categories || {

@@ -1,21 +1,45 @@
 import { COST, TARGET_USERNAME, estimateCleanupCostUsd } from "./config.js";
-import { buildDemoInventory } from "./demo-data.js";
+import { buildBlockedInventory } from "./demo-data.js";
+import { buildRetrievalPlan } from "./retrieval-plan.js";
 import { classifyTweet, paginate, xFetch } from "./x-api.js";
 
 function emptyBuckets() {
   return { originals: [], replies: [], reposts: [], likes: [], ghostCandidates: [] };
 }
 
+function defaultPageCaps() {
+  const plan = buildRetrievalPlan();
+  return {
+    maxPostPages: plan.pagination.maxPostPages,
+    maxLikePages: plan.pagination.maxLikePages,
+    maxArchivePages: plan.pagination.maxArchivePages,
+  };
+}
+
 export async function fetchInventory(
   accessToken,
   {
     onProgress,
-    maxPostPages = 40,
-    maxLikePages = 40,
-    maxArchivePages = 5,
+    maxPostPages,
+    maxLikePages,
+    maxArchivePages,
+    blockReason,
+    blockDetail,
   } = {},
 ) {
-  if (!accessToken) return buildDemoInventory();
+  const caps = defaultPageCaps();
+  maxPostPages ??= caps.maxPostPages;
+  maxLikePages ??= caps.maxLikePages;
+  maxArchivePages ??= caps.maxArchivePages;
+
+  if (!accessToken) {
+    return buildBlockedInventory({
+      reason: blockReason || "missing_access_token",
+      detail:
+        blockDetail ||
+        "No live X access token for this request. Demo data is disabled — list stays empty until a confirmed live inventory run.",
+    });
+  }
 
   const meRes = await xFetch(
     accessToken,

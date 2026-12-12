@@ -27,7 +27,8 @@ export async function POST(request) {
       return json({
         ...report,
         paidReadsSkipped: true,
-        note: "Live verify requires confirmPaidReads=true after you approve paid reads.",
+        demoDisabled: true,
+        note: "Live verify requires confirmPaidReads=true. Demo data is disabled.",
       });
     }
 

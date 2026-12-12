@@ -76,16 +76,16 @@ export function Dashboard() {
       const q = paid ? "?confirmPaidReads=true" : "";
       const res = await fetch(`/api/inventory${q}`, { cache: "no-store" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "inventory_failed");
+      if (!res.ok) throw new Error(data.hint || data.error || "inventory_failed");
       setInventory(data);
       const all = flattenItems(data).map((i) => i.id);
       setSelected(new Set(all));
+      const liveBlocked = data.liveBlocked || data.paidReadsSkipped;
       setMessage({
-        type: data.sampleData || data.paidReadsSkipped ? "warn" : "ok",
-        text:
-          data.sampleData || data.paidReadsSkipped
-            ? "معاينة بدون رسوم: بيانات عيّنة. وافق على القراءات المدفوعة فقط بعد مراجعة التكلفة."
-            : "تم جلب الجرد الحي من X API.",
+        type: liveBlocked ? "warn" : "ok",
+        text: liveBlocked
+          ? "Demo data disabled. List is empty until a confirmed live inventory run (needs API credits). Deletes stay locked."
+          : `Live inventory loaded: ${all.length} units from X API. Deletes remain locked.`,
       });
     } catch (err) {
       setMessage({ type: "danger", text: err.message });
@@ -575,28 +575,85 @@ export function Dashboard() {
         )}
       </section>
 
+      <section className="panel">
+        <h2>Why 7 items appeared (and why ~882 do not)</h2>
+        <p className="sub">
+          Those 7 rows were a <strong>local demo fixture</strong> (2 originals + 1 reply + 1
+          repost + 2 likes + 1 ghost). They were never your live @c2shm7 inventory. Demo data is
+          now disabled — the list stays empty until a confirmed live fetch.
+        </p>
+        <div className="grid">
+          <div className="stat">
+            <b>{status?.retrievalPlan?.expected?.totalUnits ?? 882}</b>
+            <span>Expected live units (537+345)</span>
+          </div>
+          <div className="stat">
+            <b>{status?.retrievalPlan?.endpoints?.postsRepliesReposts?.expectedPages ?? 6}</b>
+            <span>Post pages @100 (auto next_token)</span>
+          </div>
+          <div className="stat">
+            <b>{status?.retrievalPlan?.endpoints?.likes?.expectedPages ?? 4}</b>
+            <span>Like pages @100</span>
+          </div>
+          <div className="stat">
+            <b>{status?.retrievalPlan?.endpoints?.postsRepliesReposts?.coversExpected ? "YES" : "NO"}</b>
+            <span>537 within 3,200 timeline cap</span>
+          </div>
+        </div>
+        <div className="banner warn">
+          Before buying credits: OAuth identity and pagination plan are verified without calling
+          inventory endpoints. Proving all ~882 units download requires Owned Read spend (~$
+          {status?.retrievalPlan?.costIfLiveInventoryRuns?.inventoryReadEstimateUsd ?? "0.89"}).
+          Live deletes stay locked.
+        </div>
+        <ol className="req-list">
+          <li>
+            Connected account:{" "}
+            {status?.xConnected
+              ? `@${status.xUser?.username} (${status.xUser?.id})`
+              : "not connected"}
+          </li>
+          <li>
+            Timeline endpoint can return up to 3,200 newest posts — your 537 fit; replies/reposts
+            are included in that timeline and classified client-side.
+          </li>
+          <li>
+            Likes use `/2/users/:id/liked_tweets` with the same automatic pagination + 429
+            backoff.
+          </li>
+          <li>
+            Ghost/historical extras use `/2/tweets/search/all` when available (extra Posts: Read
+            cost); otherwise a gap vs profile counters is reported.
+          </li>
+          <li>
+            Actual HTTP retrieval of all units cannot be completed until pay-per-use credits exist
+            — the app will not pretend sample rows are live data.
+          </li>
+        </ol>
+      </section>
+
       <div className="banner warn">
-        Safety: paid API {status?.paidApiEnabled ? "ON" : "OFF"} · live deletes{" "}
+        Safety: demo OFF · paid API {status?.paidApiEnabled ? "ON" : "OFF"} · live deletes{" "}
         {status?.liveDeletesEnabled ? "ON" : "OFF"} · selection delete estimate $
         {selectedDeleteCost}
       </div>
 
       <div className="grid">
         <div className="stat">
-          <b>{inventory?.counts?.originals ?? "—"}</b>
-          <span>منشورات أصلية</span>
+          <b>{inventory?.liveBlocked ? 0 : inventory?.counts?.originals ?? "—"}</b>
+          <span>منشورات أصلية (live)</span>
         </div>
         <div className="stat">
-          <b>{inventory?.counts?.replies ?? "—"}</b>
-          <span>ردود وتعليقات</span>
+          <b>{inventory?.liveBlocked ? 0 : inventory?.counts?.replies ?? "—"}</b>
+          <span>ردود وتعليقات (live)</span>
         </div>
         <div className="stat">
-          <b>{inventory?.counts?.reposts ?? "—"}</b>
-          <span>إعادات نشر</span>
+          <b>{inventory?.liveBlocked ? 0 : inventory?.counts?.reposts ?? "—"}</b>
+          <span>إعادات نشر (live)</span>
         </div>
         <div className="stat">
-          <b>{inventory?.counts?.likes ?? "—"}</b>
-          <span>إعجابات</span>
+          <b>{inventory?.liveBlocked ? 0 : inventory?.counts?.likes ?? "—"}</b>
+          <span>إعجابات (live)</span>
         </div>
       </div>
 
@@ -696,7 +753,13 @@ export function Dashboard() {
             </label>
           ))}
           {!visibleItems.length ? (
-            <div className="banner">No items in selected categories.</div>
+            <div className="banner warn">
+              {inventory?.liveBlocked
+                ? `No live items yet (demo disabled). Expected ≈ ${
+                    inventory?.counts?.expectedTotalUnits ?? 882
+                  } units after a confirmed paid inventory run.`
+                : "No items in selected categories."}
+            </div>
           ) : null}
         </div>
       </section>
