@@ -117,15 +117,14 @@ async function processJob(jobId, viewerSub) {
 }
 
 export async function findActiveDeleteJob(viewerSub) {
-  const { sql } = await import("./db.js");
-  const rows = await sql(
-    `select * from clean_jobs
-     where viewer_sub = $1
-       and preview_only = false
-       and status in ('queued','running')
-     order by created_at desc
-     limit 1`,
-    [viewerSub],
-  );
+  const { listJobs } = await import("./file-store.js");
+  const rows = (await listJobs())
+    .filter(
+      (j) =>
+        j.viewer_sub === viewerSub &&
+        !j.preview_only &&
+        ["queued", "running", "paused_credits"].includes(j.status),
+    )
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   return rows[0] || null;
 }

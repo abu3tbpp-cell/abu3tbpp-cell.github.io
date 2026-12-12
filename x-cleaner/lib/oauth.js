@@ -7,7 +7,14 @@ import {
   getClientSecret,
   resolveBaseUrl,
 } from "./config.js";
-import { sql } from "./db.js";
+import {
+  deleteOAuthState,
+  deleteSession,
+  loadOAuthState,
+  loadSession,
+  saveOAuthState,
+  saveSession,
+} from "./file-store.js";
 
 function base64Url(buffer) {
   return Buffer.from(buffer)
@@ -37,16 +44,13 @@ export async function beginOAuth(request, viewerSub) {
   const state = createState();
   const redirectUri = `${await resolveBaseUrl(request)}/api/auth/callback`;
 
-  await sql(
-    `insert into oauth_states (state, viewer_sub, code_verifier, redirect_uri)
-     values ($1, $2, $3, $4)
-     on conflict (state) do update set
-       viewer_sub = excluded.viewer_sub,
-       code_verifier = excluded.code_verifier,
-       redirect_uri = excluded.redirect_uri,
-       created_at = now()`,
-    [state, viewerSub, verifier, redirectUri],
-  );
+  await saveOAuthState(state, {
+    state,
+    viewer_sub: viewerSub,
+    code_verifier: verifier,
+    redirect_uri: redirectUri,
+    created_at: new Date().toISOString(),
+  });
 
   const url = new URL("https://x.com/i/oauth2/authorize");
   url.searchParams.set("response_type", "code");
@@ -75,6 +79,7 @@ async function tokenRequest(body) {
     method: "POST",
     headers,
     body,
+    signal: AbortSignal.timeout(30_000),
   });
 
   const data = await res.json().catch(() => ({}));
@@ -86,21 +91,15 @@ async function tokenRequest(body) {
 }
 
 export async function exchangeCode(request, { code, state, expectedViewerSub }) {
-  const rows = await sql(
-    "select viewer_sub, code_verifier, redirect_uri from oauth_states where state = $1",
-    [state],
-  );
-  const row = rows[0];
+  const row = await loadOAuthState(state);
   if (!row) throw new Error("Invalid or expired OAuth state");
 
-  // Tokens may only be stored for the Cursor person who started OAuth and who
-  // is completing this browser callback — never for a different viewer_sub.
   if (!expectedViewerSub || row.viewer_sub !== expectedViewerSub) {
-    await sql("delete from oauth_states where state = $1", [state]);
+    await deleteOAuthState(state);
     throw new Error("oauth_identity_mismatch");
   }
 
-  await sql("delete from oauth_states where state = $1", [state]);
+  await deleteOAuthState(state);
 
   const redirectUri =
     row.redirect_uri || `${await resolveBaseUrl(request)}/api/auth/callback`;
@@ -114,6 +113,7 @@ export async function exchangeCode(request, { code, state, expectedViewerSub }) 
   const token = await tokenRequest(body);
   const me = await fetch("https://api.x.com/2/users/me?user.fields=username,name", {
     headers: { Authorization: `Bearer ${token.access_token}` },
+    signal: AbortSignal.timeout(30_000),
   }).then(async (r) => {
     const j = await r.json();
     if (!r.ok) throw new Error(j?.detail || j?.title || "Failed to load /2/users/me");
@@ -131,30 +131,17 @@ export async function exchangeCode(request, { code, state, expectedViewerSub }) 
     throw new Error("connected_wrong_account");
   }
 
-  await sql(
-    `insert into x_sessions (
-       viewer_sub, x_user_id, x_username, x_name, access_token, refresh_token, token_expires_at, scopes, updated_at
-     ) values ($1,$2,$3,$4,$5,$6,$7,$8,now())
-     on conflict (viewer_sub) do update set
-       x_user_id = excluded.x_user_id,
-       x_username = excluded.x_username,
-       x_name = excluded.x_name,
-       access_token = excluded.access_token,
-       refresh_token = excluded.refresh_token,
-       token_expires_at = excluded.token_expires_at,
-       scopes = excluded.scopes,
-       updated_at = now()`,
-    [
-      expectedViewerSub,
-      me.id,
-      me.username,
-      me.name || "",
-      token.access_token,
-      token.refresh_token || null,
-      expiresAt,
-      token.scope || OAUTH_SCOPES,
-    ],
-  );
+  await saveSession(expectedViewerSub, {
+    viewer_sub: expectedViewerSub,
+    x_user_id: me.id,
+    x_username: me.username,
+    x_name: me.name || "",
+    access_token: token.access_token,
+    refresh_token: token.refresh_token || null,
+    token_expires_at: expiresAt,
+    scopes: token.scope || OAUTH_SCOPES,
+    updated_at: new Date().toISOString(),
+  });
 
   return {
     viewerSub: expectedViewerSub,
@@ -164,12 +151,11 @@ export async function exchangeCode(request, { code, state, expectedViewerSub }) 
 }
 
 export async function getSession(viewerSub) {
-  const rows = await sql("select * from x_sessions where viewer_sub = $1", [viewerSub]);
-  return rows[0] || null;
+  return loadSession(viewerSub);
 }
 
 export async function clearSession(viewerSub) {
-  await sql("delete from x_sessions where viewer_sub = $1", [viewerSub]);
+  await deleteSession(viewerSub);
 }
 
 export async function getValidAccessToken(viewerSub) {
@@ -193,27 +179,14 @@ export async function getValidAccessToken(viewerSub) {
     ? new Date(Date.now() + Number(token.expires_in) * 1000).toISOString()
     : null;
 
-  await sql(
-    `update x_sessions set
-       access_token = $2,
-       refresh_token = coalesce($3, refresh_token),
-       token_expires_at = $4,
-       scopes = coalesce($5, scopes),
-       updated_at = now()
-     where viewer_sub = $1`,
-    [
-      viewerSub,
-      token.access_token,
-      token.refresh_token || null,
-      newExpires,
-      token.scope || null,
-    ],
-  );
-
-  return {
+  const next = {
     ...session,
     access_token: token.access_token,
     refresh_token: token.refresh_token || session.refresh_token,
     token_expires_at: newExpires,
+    scopes: token.scope || session.scopes,
+    updated_at: new Date().toISOString(),
   };
+  await saveSession(viewerSub, next);
+  return next;
 }

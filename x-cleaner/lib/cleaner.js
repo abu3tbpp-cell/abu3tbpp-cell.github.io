@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { COST, TARGET_USER_ID, isLiveDeleteEnabled } from "./config.js";
-import { sql } from "./db.js";
+import { getJobRecord, saveJobRecord } from "./file-store.js";
 import { xFetch } from "./x-api.js";
 
 function nowIso() {
@@ -24,73 +24,55 @@ export async function createJob(viewerSub, payload) {
       ? Number(payload.estimatedCostUsd)
       : Number((selectedIds.length * COST.interactionDelete).toFixed(2));
 
-  await sql(
-    `insert into clean_jobs (
-       id, viewer_sub, mode, preview_only, status, selected_ids, categories,
-       progress, results, confirm_spend, estimated_cost_usd, created_at, updated_at
-     ) values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8::jsonb,$9::jsonb,$10,$11,now(),now())`,
-    [
-      id,
-      viewerSub,
-      payload.mode || "selected",
-      previewOnly,
-      previewOnly ? "preview_ready" : "queued",
-      JSON.stringify(selectedIds),
-      JSON.stringify(categories),
-      JSON.stringify({
-        total: selectedIds.length,
-        done: 0,
-        ok: 0,
-        failed: 0,
-        skipped: 0,
-        current: null,
-      }),
-      JSON.stringify({ items: [] }),
-      Boolean(payload.confirmSpend),
-      estimated,
-    ],
-  );
+  const job = {
+    id,
+    viewer_sub: viewerSub,
+    mode: payload.mode || "selected",
+    preview_only: previewOnly,
+    status: previewOnly ? "preview_ready" : "queued",
+    selected_ids: selectedIds,
+    categories,
+    progress: {
+      total: selectedIds.length,
+      done: 0,
+      ok: 0,
+      failed: 0,
+      skipped: 0,
+      current: null,
+    },
+    results: { items: [] },
+    confirm_spend: Boolean(payload.confirmSpend),
+    estimated_cost_usd: estimated,
+    error: null,
+    created_at: nowIso(),
+    updated_at: nowIso(),
+  };
 
-  return getJob(id, viewerSub);
+  await saveJobRecord(job);
+  return job;
 }
 
 export async function getJob(id, viewerSub) {
-  const rows = await sql(
-    "select * from clean_jobs where id = $1 and viewer_sub = $2",
-    [id, viewerSub],
-  );
-  return rows[0] || null;
+  const job = await getJobRecord(id);
+  if (!job || job.viewer_sub !== viewerSub) return null;
+  return job;
 }
 
 export async function updateJob(id, patch) {
-  const current = (await sql("select * from clean_jobs where id = $1", [id]))[0];
+  const current = await getJobRecord(id);
   if (!current) return null;
 
   const next = {
+    ...current,
     status: patch.status ?? current.status,
     progress: patch.progress ?? current.progress,
     results: patch.results ?? current.results,
     error: patch.error !== undefined ? patch.error : current.error,
+    updated_at: nowIso(),
   };
 
-  await sql(
-    `update clean_jobs set
-       status = $2,
-       progress = $3::jsonb,
-       results = $4::jsonb,
-       error = $5,
-       updated_at = now()
-     where id = $1`,
-    [
-      id,
-      next.status,
-      JSON.stringify(next.progress),
-      JSON.stringify(next.results),
-      next.error,
-    ],
-  );
-
-  return (await sql("select * from clean_jobs where id = $1", [id]))[0];
+  await saveJobRecord(next);
+  return next;
 }
 
 /**

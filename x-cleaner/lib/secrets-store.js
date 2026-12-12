@@ -1,10 +1,13 @@
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
-import { sql } from "./db.js";
+import {
+  clearSecretsBlob,
+  loadSecretsBlob,
+  loadSettings,
+  saveSecretsBlob,
+  saveSettings,
+} from "./file-store.js";
 
-const SECRET_ROW = "x_oauth";
-const SETTINGS_ROW = "runtime";
 const SCRYPT_SALT = "x-cleaner-oauth-v1";
-
 let memoryCache = null;
 
 function deriveKey() {
@@ -74,17 +77,11 @@ export async function saveOAuthCredentials({
     hasClientSecret: Boolean(secret),
   };
 
-  await sql(
-    `insert into app_secrets (id, ciphertext, iv, tag, meta, updated_at)
-     values ($1, $2, $3, $4, $5::jsonb, now())
-     on conflict (id) do update set
-       ciphertext = excluded.ciphertext,
-       iv = excluded.iv,
-       tag = excluded.tag,
-       meta = excluded.meta,
-       updated_at = now()`,
-    [SECRET_ROW, sealed.ciphertext, sealed.iv, sealed.tag, JSON.stringify(meta)],
-  );
+  await saveSecretsBlob({
+    ...sealed,
+    meta,
+    updatedAt: new Date().toISOString(),
+  });
 
   if (baseUrl) {
     await mergeSettings({ appBaseUrl: String(baseUrl).replace(/\/$/, "") });
@@ -104,14 +101,11 @@ export async function loadOAuthCredentials() {
     return memoryCache;
   }
 
-  const rows = await sql(
-    "select ciphertext, iv, tag from app_secrets where id = $1",
-    [SECRET_ROW],
-  );
-  if (!rows[0]) return null;
+  const row = await loadSecretsBlob();
+  if (!row?.ciphertext) return null;
 
   try {
-    const payload = decryptJson(rows[0]);
+    const payload = decryptJson(row);
     if (!payload?.clientId) return null;
     memoryCache = {
       clientId: payload.clientId,
@@ -120,7 +114,6 @@ export async function loadOAuthCredentials() {
     };
     return memoryCache;
   } catch {
-    // Wrong ADMIN_PASSWORD / corrupt blob — treat as missing, never leak.
     return null;
   }
 }
@@ -137,11 +130,8 @@ export async function getCredentialStatus() {
     };
   }
 
-  const rows = await sql(
-    "select meta, updated_at from app_secrets where id = $1",
-    [SECRET_ROW],
-  );
-  if (!rows[0]) {
+  const row = await loadSecretsBlob();
+  if (!row?.ciphertext) {
     return {
       configured: false,
       source: null,
@@ -150,38 +140,28 @@ export async function getCredentialStatus() {
     };
   }
 
-  const meta = rows[0].meta || {};
+  const meta = row.meta || {};
   return {
     configured: true,
     source: "encrypted_store",
     clientIdHint: meta.clientIdHint || "••••",
     hasClientSecret: Boolean(meta.hasClientSecret),
-    updatedAt: rows[0].updated_at,
+    updatedAt: row.updatedAt,
   };
 }
 
 export async function clearOAuthCredentials() {
-  await sql("delete from app_secrets where id = $1", [SECRET_ROW]);
+  await clearSecretsBlob();
   memoryCache = null;
 }
 
 export async function getSettings() {
-  const rows = await sql("select value from app_settings where id = $1", [
-    SETTINGS_ROW,
-  ]);
-  return rows[0]?.value || {};
+  return loadSettings();
 }
 
 export async function mergeSettings(patch) {
   const current = await getSettings();
   const next = { ...current, ...patch };
-  await sql(
-    `insert into app_settings (id, value, updated_at)
-     values ($1, $2::jsonb, now())
-     on conflict (id) do update set
-       value = excluded.value,
-       updated_at = now()`,
-    [SETTINGS_ROW, JSON.stringify(next)],
-  );
+  await saveSettings(next);
   return next;
 }
