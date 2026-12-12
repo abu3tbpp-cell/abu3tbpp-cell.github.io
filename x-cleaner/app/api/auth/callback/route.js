@@ -1,6 +1,11 @@
 import { getIdentity } from "../../../../cursor/identity.js";
 import { resolveBaseUrl } from "../../../../lib/config.js";
 import { exchangeCode } from "../../../../lib/oauth.js";
+import {
+  passwordGateEnabled,
+  readSessionCookie,
+  selfHostIdentity,
+} from "../../../../lib/password-auth.js";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +22,22 @@ function homeBase(request, redirectUri) {
   }
 }
 
+async function resolveViewer(request) {
+  const identity = await getIdentity(request);
+  if (identity.verified && identity.kind !== "key") return identity;
+  if (passwordGateEnabled()) {
+    const session = readSessionCookie(request);
+    if (session) return selfHostIdentity(session);
+  }
+  return null;
+}
+
 export async function GET(request) {
   const url = new URL(request.url);
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
   const oauthError = url.searchParams.get("error");
 
-  const identity = await getIdentity(request);
   let base;
   try {
     base = resolveBaseUrl(request);
@@ -39,23 +53,17 @@ export async function GET(request) {
     );
   };
 
-  if (oauthError) {
-    return redirectError(oauthError);
-  }
+  if (oauthError) return redirectError(oauthError);
+  if (!code || !state) return redirectError("missing_code");
 
-  if (!code || !state) {
-    return redirectError("missing_code");
-  }
-
-  if (!identity.verified || identity.kind === "key") {
-    return redirectError("cursor_login_required");
-  }
+  const viewer = await resolveViewer(request);
+  if (!viewer) return redirectError("private_login_required");
 
   try {
     const result = await exchangeCode(request, {
       code,
       state,
-      expectedViewerSub: identity.sub,
+      expectedViewerSub: viewer.sub,
     });
     const target = homeBase(request, result.redirectUri);
     return Response.redirect(`${target}/?auth=ok`, 302);

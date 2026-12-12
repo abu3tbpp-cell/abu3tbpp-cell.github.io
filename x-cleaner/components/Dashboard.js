@@ -39,11 +39,18 @@ export function Dashboard() {
   const [confirmSpend, setConfirmSpend] = useState(false);
   const [confirmPaidReads, setConfirmPaidReads] = useState(false);
   const [callbackUrl, setCallbackUrl] = useState("");
+  const [needsLogin, setNeedsLogin] = useState(false);
+  const [loginPassword, setLoginPassword] = useState("");
 
   const loadStatus = useCallback(async () => {
     const res = await fetch("/api/status", { cache: "no-store" });
     const data = await res.json();
+    if (res.status === 401 && data.error === "login_required") {
+      setNeedsLogin(true);
+      throw new Error("login_required");
+    }
     if (!res.ok) throw new Error(data.error || "status_failed");
+    setNeedsLogin(false);
     setStatus(data);
     return data;
   }, []);
@@ -95,10 +102,35 @@ export function Dashboard() {
         }
         await loadInventory(false);
       } catch (err) {
-        setMessage({ type: "danger", text: err.message });
+        if (err.message !== "login_required") {
+          setMessage({ type: "danger", text: err.message });
+        }
       }
     })();
   }, [loadInventory, loadStatus]);
+
+  async function submitLogin(e) {
+    e.preventDefault();
+    setBusy("login");
+    try {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: loginPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "login_failed");
+      setNeedsLogin(false);
+      setLoginPassword("");
+      await loadStatus();
+      await loadInventory(false);
+      setMessage({ type: "ok", text: "Private access granted. Deletes remain locked." });
+    } catch (err) {
+      setMessage({ type: "danger", text: err.message });
+    } finally {
+      setBusy("");
+    }
+  }
 
   const visibleItems = useMemo(() => {
     if (!inventory?.items) return [];
@@ -247,6 +279,37 @@ export function Dashboard() {
   const progress = job?.progress || null;
   const pct =
     progress?.total > 0 ? Math.round((100 * (progress.done || 0)) / progress.total) : 0;
+
+  if (needsLogin) {
+    return (
+      <div className="app-shell">
+        <section className="hero">
+          <h1>Private access</h1>
+          <p>Enter the app password to open the cleaner. Paid API and live deletes stay off.</p>
+          <form onSubmit={submitLogin} className="hero-actions" style={{ flexDirection: "column", alignItems: "stretch", maxWidth: 360 }}>
+            <input
+              type="password"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              placeholder="App password"
+              style={{
+                padding: "0.75rem 1rem",
+                borderRadius: 14,
+                border: "1px solid var(--line)",
+                background: "rgba(0,0,0,0.35)",
+                color: "var(--text)",
+              }}
+              autoComplete="current-password"
+            />
+            <button className="btn btn-primary" type="submit" disabled={!!busy}>
+              {busy === "login" ? "Opening…" : "Enter"}
+            </button>
+          </form>
+          {message ? <div className={`banner ${message.type}`}>{message.text}</div> : null}
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell">
