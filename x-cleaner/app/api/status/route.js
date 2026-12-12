@@ -9,6 +9,7 @@ import { json, requireViewer } from "../../../lib/http.js";
 import { getSession } from "../../../lib/oauth.js";
 import { getCachedInventory } from "../../../lib/inventory-cache.js";
 import { findActiveDeleteJob, isJobWorkerActive } from "../../../lib/job-runner.js";
+import { loadKnownDeletedIds } from "../../../lib/file-store.js";
 import { getCredentialStatus, getSettings } from "../../../lib/secrets-store.js";
 import { buildRetrievalPlan } from "../../../lib/retrieval-plan.js";
 
@@ -16,8 +17,8 @@ export const dynamic = "force-dynamic";
 
 /** Public metrics previously observed for @c2shm7 — used for pre-approval cost totals without paid reads. */
 const KNOWN_METRICS = {
-  tweetCount: 537,
-  likeCount: 345,
+  tweetCount: 438,
+  likeCount: 342,
 };
 
 export async function GET(request) {
@@ -42,6 +43,7 @@ export async function GET(request) {
   });
   const cached = await getCachedInventory(identity.sub);
   const settings = await getSettings();
+  const knownDeletedIds = await loadKnownDeletedIds();
   const cachedItems = cached?.items || {};
   const cachedUnits =
     (cachedItems.originals?.length || 0) +
@@ -87,6 +89,15 @@ export async function GET(request) {
     liveDeletesEnabled: liveOn,
     liveDeletesArmed: settings.liveDeletesArmed === true,
     demoDataEnabled: false,
+    priorDeletions: {
+      count: knownDeletedIds.length || Number(settings.priorDeletedCount || 0),
+      beforeTweetCount: Number(settings.priorTweetCountBefore || 537),
+      afterTweetCount: Number(settings.priorTweetCountAfter || KNOWN_METRICS.tweetCount),
+      likeCount: Number(settings.priorLikeCount || KNOWN_METRICS.likeCount),
+      note:
+        settings.priorDeleteNote ||
+        "Already-deleted ids are skipped without calling Interaction: Delete again.",
+    },
     retrievalPlan,
     capability,
     knownMetrics: KNOWN_METRICS,

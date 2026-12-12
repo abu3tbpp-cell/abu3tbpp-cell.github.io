@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { COST, TARGET_USER_ID, isLiveDeleteEnabled } from "./config.js";
-import { getJobRecord, saveJobRecord } from "./file-store.js";
+import {
+  getJobRecord,
+  loadKnownDeletedIds,
+  mergeKnownDeletedIds,
+  saveJobRecord,
+} from "./file-store.js";
 import { xFetch } from "./x-api.js";
 
 function nowIso() {
@@ -189,13 +194,27 @@ export async function runJob({
 
   // Resume: keep prior ok/skipped results so we do not re-call paid delete APIs.
   const priorItems = resume && Array.isArray(job.results?.items) ? job.results.items : [];
-  const alreadyDone = new Set(
-    priorItems
+  const knownDeleted = await loadKnownDeletedIds();
+  const alreadyDone = new Set([
+    ...priorItems
       .filter((i) => i.status === "ok" || i.status === "skipped" || i.status === "simulated_ok")
-      .map((i) => i.id),
-  );
+      .map((i) => String(i.id)),
+    ...knownDeleted.map(String),
+  ]);
 
-  const results = priorItems.filter((i) => alreadyDone.has(i.id));
+  const results = priorItems.filter((i) => alreadyDone.has(String(i.id)));
+  // Seed skipped markers for known-deleted ids not already in results (no API call).
+  for (const id of knownDeleted) {
+    if (results.some((r) => String(r.id) === String(id))) continue;
+    const planned = plan.find((p) => String(p.id) === String(id));
+    if (!planned) continue;
+    results.push({
+      ...planned,
+      status: "skipped",
+      detail: "known_deleted_no_api",
+    });
+  }
+
   let ok = results.filter((i) => i.status === "ok" || i.status === "simulated_ok").length;
   let failed = priorItems.filter((i) => i.status === "failed").length;
   let skipped = results.filter((i) => i.status === "skipped").length;
@@ -220,9 +239,11 @@ export async function runJob({
     results: { items: results, startedAt, resumed: Boolean(resume && alreadyDone.size) },
   });
 
+  const newlyDeleted = [];
+
   for (let i = 0; i < plan.length; i += 1) {
     const unit = plan[i];
-    if (alreadyDone.has(unit.id)) continue;
+    if (alreadyDone.has(String(unit.id))) continue;
 
     await updateJob(jobId, {
       status: "running",
@@ -244,13 +265,15 @@ export async function runJob({
         const outcome = await executeAction(accessToken, userId, unit);
         results.push({ ...unit, status: "ok", detail: outcome.detail });
         ok += 1;
+        newlyDeleted.push(unit.id);
       }
     } catch (error) {
       const status = error?.status;
       if (status === 404) {
-        // Already gone — do not treat as a new billable success path.
+        // Already gone — still billed by X on some plans; prefer known-deleted skip first.
         results.push({ ...unit, status: "skipped", detail: "not_found" });
         skipped += 1;
+        newlyDeleted.push(unit.id);
       } else if (status === 402) {
         results.push({
           ...unit,
@@ -258,10 +281,11 @@ export async function runJob({
           detail: "payment_required_or_out_of_credits",
         });
         failed += 1;
+        if (newlyDeleted.length) await mergeKnownDeletedIds(newlyDeleted);
         await updateJob(jobId, {
           status: "paused_credits",
           progress: {
-            total: plan.length,
+            total: totalUnits,
             done: ok + failed + skipped,
             ok,
             failed,
@@ -282,6 +306,11 @@ export async function runJob({
       }
     }
 
+    // Persist skip list incrementally so a crash mid-job does not re-bill.
+    if (newlyDeleted.length && newlyDeleted.length % 10 === 0) {
+      await mergeKnownDeletedIds(newlyDeleted);
+    }
+
     await updateJob(jobId, {
       status: "running",
       progress: {
@@ -295,6 +324,8 @@ export async function runJob({
       results: { items: results, startedAt },
     });
   }
+
+  if (newlyDeleted.length) await mergeKnownDeletedIds(newlyDeleted);
 
   await updateJob(jobId, {
     status: failed && !ok ? "failed" : "completed",

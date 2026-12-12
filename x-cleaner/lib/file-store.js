@@ -115,3 +115,24 @@ export async function deleteOAuthState(state) {
   delete all[state];
   await writeJson("oauth-states.json", all);
 }
+
+/** IDs already deleted successfully — skip paid Interaction: Delete on resume. */
+export async function loadKnownDeletedIds() {
+  const row = await readJson("known-deleted.json", { ids: [] });
+  return Array.isArray(row?.ids) ? row.ids.map(String) : [];
+}
+
+export async function saveKnownDeletedIds(ids) {
+  const unique = [...new Set((ids || []).map(String))];
+  await writeJson("known-deleted.json", {
+    ids: unique,
+    count: unique.length,
+    updatedAt: new Date().toISOString(),
+  });
+  return unique.length;
+}
+
+export async function mergeKnownDeletedIds(ids) {
+  const current = await loadKnownDeletedIds();
+  return saveKnownDeletedIds([...current, ...(ids || [])]);
+}

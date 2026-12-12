@@ -141,9 +141,25 @@ export async function POST(request) {
     const estimatedCostUsd = Number((plan.length * COST.interactionDelete).toFixed(2));
 
     if (!previewOnly) {
+      if (!(await hasXCredentials())) {
+        return json(
+          {
+            error: "credentials_required",
+            message:
+              "Save X_CLIENT_ID / X_CLIENT_SECRET in the encrypted credentials form, then Connect X before Delete all.",
+          },
+          401,
+        );
+      }
       if (!session) session = await getValidAccessToken(identity.sub);
       if (!session?.access_token) {
-        return json({ error: "oauth_required", message: "Reconnect @c2shm7 before deleting." }, 401);
+        return json(
+          {
+            error: "oauth_required",
+            message: "Reconnect @c2shm7 before deleting. No delete job started.",
+          },
+          401,
+        );
       }
       if (String(session.x_user_id) !== TARGET_USER_ID) {
         return json({ error: "wrong_account", message: "Connected account is not @c2shm7." }, 403);
@@ -179,6 +195,7 @@ export async function POST(request) {
     }
 
     // Live delete: queue background worker and return immediately for progress polling.
+    // Never return preview_ready from this path — client polls /api/jobs/:id.
     await updateJobQueued(job.id);
     enqueueJob(job.id, identity.sub);
 
@@ -192,7 +209,7 @@ export async function POST(request) {
       executed: true,
       async: true,
       pollUrl: `/api/jobs/${job.id}`,
-      note: "Delete job running in background. Poll pollUrl for real-time progress. Already-deleted ids are skipped on resume.",
+      note: "Delete job running in background. Poll pollUrl every ~0.5s for live progress. Known-deleted and 404 ids are skipped without a second successful delete charge path.",
       preservation: {
         account: true,
         profile: true,

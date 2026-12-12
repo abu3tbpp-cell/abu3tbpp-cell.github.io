@@ -431,7 +431,7 @@ export function Dashboard() {
 
   async function pollJobUntilDone(jobId) {
     let latest = null;
-    for (let i = 0; i < 3600; i += 1) {
+    for (let i = 0; i < 7200; i += 1) {
       const res = await fetch(`/api/jobs/${jobId}`, {
         cache: "no-store",
         headers: { Accept: "application/json" },
@@ -441,17 +441,19 @@ export function Dashboard() {
       latest = data.job;
       setJob(latest);
       const st = latest?.status;
+      const isPreview = latest?.preview_only === true;
+      // Live deletes must never treat preview_ready as success (tunnel timeout symptom).
       if (
         st === "completed" ||
         st === "failed" ||
         st === "blocked" ||
         st === "paused_credits" ||
         st === "cancelled" ||
-        st === "preview_ready"
+        (isPreview && st === "preview_ready")
       ) {
         break;
       }
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 500));
     }
     return latest;
   }
@@ -1068,14 +1070,24 @@ export function Dashboard() {
           }}
         />
 
+        {status?.priorDeletions?.count > 0 ? (
+          <div className="sub" style={{ marginBottom: "0.6rem" }}>
+            Verified prior deletions: {status.priorDeletions.count} units already removed
+            (tweet_count {status.priorDeletions.beforeTweetCount}→
+            {status.priorDeletions.afterTweetCount}; likes still{" "}
+            {status.priorDeletions.likeCount}). Remaining cache charged only for unfinished ids;
+            known-deleted ids are skipped with no Interaction: Delete call.
+          </div>
+        ) : null}
+
         {progress ? (
           <>
-            <div className="progress">
+            <div className="progress" aria-label={`Delete progress ${pct}%`}>
               <i style={{ width: `${pct}%` }} />
             </div>
-            <div className="sub">
-              Progress: {progress.done}/{progress.total} — ok {progress.ok} / failed {progress.failed}{" "}
-              / skipped {progress.skipped}
+            <div className="sub" style={{ fontVariantNumeric: "tabular-nums" }}>
+              Live progress: {progress.done}/{progress.total} ({pct}%) — ok {progress.ok} / failed{" "}
+              {progress.failed} / skipped {progress.skipped}
               {progress.resumedFrom ? ` · resumed from ${progress.resumedFrom}` : ""} —{" "}
               {job?.status}
               {job?.progress?.current ? ` · current ${job.progress.current}` : ""}
