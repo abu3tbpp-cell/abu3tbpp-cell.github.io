@@ -23,11 +23,13 @@ function homeBase(request, redirectUri) {
 }
 
 async function resolveViewer(request) {
-  const identity = await getIdentity(request);
-  if (identity.verified && identity.kind !== "key") return identity;
   if (passwordGateEnabled()) {
     const session = readSessionCookie(request);
     if (session) return selfHostIdentity(session);
+  }
+  const identity = await getIdentity(request);
+  if (identity.verified && identity.kind !== "key" && !identity.simulated) {
+    return identity;
   }
   return null;
 }
