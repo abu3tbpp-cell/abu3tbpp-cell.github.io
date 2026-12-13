@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.pglite/
+.data/
+.env
+.env.local
+.DS_Store
+*.log
+
+.pglite.broken.*/
