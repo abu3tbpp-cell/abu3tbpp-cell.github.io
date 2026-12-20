@@ -1,1 +1,22 @@
-{"name":"M.","short_name":"M.","start_url":"/","display":"standalone","background_color":"#090d12","theme_color":"#090d12","icons":[{"src":"/m-icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "محمد ناهض آل بلعوس",
+  "short_name": "الصالحية",
+  "lang": "ar-SA",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06271f",
+  "theme_color": "#06271f",
+  "icons": [
+    {
+      "src": "/salihiyah/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/salihiyah/touch.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
