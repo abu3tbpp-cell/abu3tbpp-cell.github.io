@@ -20,12 +20,12 @@ jobs:
           key_url="https://$host/$key.txt"
           live_key="$(curl -fsS --max-time 25 "$key_url" | tr -d '\r\n')"
           test "$live_key" = "$key"
-          for url in "https://$host/" "https://$host/al-balous/" "https://$host/salihiyah/mohammed.webp" "https://$host/salihiyah/nahed-portrait.webp" "https://$host/salihiyah/saad-portrait.jpeg"; do
+          for url in "https://$host/" "https://$host/al-balous/" "https://$host/salihiyah/mohammed.webp" "https://$host/salihiyah/nahed-portrait.webp" "https://$host/salihiyah/saad-portrait.jpeg" "https://$host/salihiyah/al-dira-close.webp" "https://$host/salihiyah/al-dira.webp" "https://$host/salihiyah/wafaa.jpg"; do
             status="$(curl -sS -L --max-time 20 -o /dev/null -w '%{http_code}' "$url")"
             echo "$status $url"
             test "$status" = 200
           done
-          jq -n --arg host "$host" --arg key "$key" --arg keyLocation "$key_url" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:["https://bl3os.com/","https://bl3os.com/al-balous/","https://bl3os.com/salihiyah/mohammed.webp","https://bl3os.com/salihiyah/nahed-portrait.webp","https://bl3os.com/salihiyah/saad-portrait.jpeg"]}' > "$RUNNER_TEMP/indexnow.json"
+          jq -n --arg host "$host" --arg key "$key" --arg keyLocation "$key_url" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:["https://bl3os.com/","https://bl3os.com/al-balous/","https://bl3os.com/salihiyah/mohammed.webp","https://bl3os.com/salihiyah/nahed-portrait.webp","https://bl3os.com/salihiyah/saad-portrait.jpeg","https://bl3os.com/salihiyah/al-dira-close.webp","https://bl3os.com/salihiyah/al-dira.webp","https://bl3os.com/salihiyah/wafaa.jpg"]}' > "$RUNNER_TEMP/indexnow.json"
           status="$(curl -sS --max-time 30 -o "$RUNNER_TEMP/indexnow-response.txt" -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' --data-binary @"$RUNNER_TEMP/indexnow.json" 'https://api.indexnow.org/indexnow')"
           echo "IndexNow HTTP status: $status"
           case "$status" in
