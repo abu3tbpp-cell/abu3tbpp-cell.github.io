@@ -5,16 +5,16 @@
   "dir": "rtl",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#06271f",
-  "theme_color": "#06271f",
+  "background_color": "#f5f7fa",
+  "theme_color": "#f5f7fa",
   "icons": [
     {
-      "src": "/salihiyah/mark.svg",
+      "src": "/salihiyah/mark.svg?v=saleh1",
       "sizes": "any",
       "type": "image/svg+xml"
     },
     {
-      "src": "/salihiyah/touch.png",
+      "src": "/salihiyah/touch.png?v=saleh1",
       "sizes": "180x180",
       "type": "image/png"
     }

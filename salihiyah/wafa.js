@@ -32,3 +32,23 @@
     }
   });
 })();
+
+(() => {
+  const modal = document.getElementById('photo');
+  if (!modal || typeof modal.showModal !== 'function') return;
+  const trigger = document.querySelector('.dira');
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    modal.showModal();
+    document.documentElement.classList.add('zoomed');
+  });
+  modal.addEventListener('click', event => {
+    if (event.target === modal || event.target.closest('button')) modal.close();
+  });
+  modal.addEventListener('close', () => {
+    document.documentElement.classList.remove('zoomed');
+    trigger.focus({preventScroll: true});
+  });
+})();
