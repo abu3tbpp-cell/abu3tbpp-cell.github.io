@@ -1,0 +1,34 @@
+name: Submit Al Balous pages to IndexNow
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/indexnow.yml'
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify live pages and notify participating search engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          host=bl3os.com
+          key=4cb5f0607c6744a7b143bff65a39a2f9
+          key_url="https://$host/$key.txt"
+          live_key="$(curl -fsS --max-time 25 "$key_url" | tr -d '\r\n')"
+          test "$live_key" = "$key"
+          for url in "https://$host/" "https://$host/al-balous/" "https://$host/salihiyah/mohammed.webp" "https://$host/salihiyah/nahed-portrait.webp" "https://$host/salihiyah/saad-portrait.jpeg"; do
+            status="$(curl -sS -L --max-time 20 -o /dev/null -w '%{http_code}' "$url")"
+            echo "$status $url"
+            test "$status" = 200
+          done
+          jq -n --arg host "$host" --arg key "$key" --arg keyLocation "$key_url" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:["https://bl3os.com/","https://bl3os.com/al-balous/","https://bl3os.com/salihiyah/mohammed.webp","https://bl3os.com/salihiyah/nahed-portrait.webp","https://bl3os.com/salihiyah/saad-portrait.jpeg"]}' > "$RUNNER_TEMP/indexnow.json"
+          status="$(curl -sS --max-time 30 -o "$RUNNER_TEMP/indexnow-response.txt" -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' --data-binary @"$RUNNER_TEMP/indexnow.json" 'https://api.indexnow.org/indexnow')"
+          echo "IndexNow HTTP status: $status"
+          case "$status" in
+            200|202) echo "Submission received; indexing is not guaranteed." ;;
+            *) cat "$RUNNER_TEMP/indexnow-response.txt"; exit 1 ;;
+          esac
