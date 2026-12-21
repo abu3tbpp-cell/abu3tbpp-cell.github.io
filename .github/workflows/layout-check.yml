@@ -1,4 +1,4 @@
-name: Check Arabic identity and poetry layout
+name: Check typography and 8K viewer
 on:
   push:
     branches: ['qa/al-bl3os-type-20261221']

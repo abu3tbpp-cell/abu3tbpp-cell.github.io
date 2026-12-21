@@ -40,21 +40,25 @@ jobs:
             "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/sitemap.xml" \
             -o "$RUNNER_TEMP/expected.xml"
           verify_site() {
-            for route in / /cv/ /cv/en/ /poems/; do
+            for route in / /en/ /cv/ /cv/en/ /poems/ /poems/en/; do
               dest="$public${route}index.html"
               mkdir -p "$(dirname "$dest")"
               curl -fsS --max-time 15 --compressed "https://$host$route" -o "$dest" || return 1
               grep -Fq "rel=\"canonical\" href=\"https://$host$route\"" "$dest" || return 1
               grep -Fq 'href="/favicon.ico"' "$dest" || return 1
               grep -Fq 'href="/favicon-96x96.png"' "$dest" || return 1
-              if [[ "$route" == /poems/ ]]; then
+              grep -Fq '/assets/viewer.js' "$dest" || return 1
+              grep -Fq 'class="artwork"' "$dest" || return 1
+              grep -Fq '/assets/identity.css?v=5' "$dest" || return 1
+              if [[ "$route" == /poems/* ]]; then
+                if grep -Eq 'janah|baloot' "$dest"; then return 1; fi
                 grep -Fq 'id="khatwa"' "$dest" || return 1
                 grep -Fq 'application/ld+json' "$dest" || return 1
                 continue
               fi
               grep -Fq '/assets/mohammed-original.webp' "$dest" || return 1
               grep -Fq 'Al-Bl3os' "$dest" || return 1
-              if [[ "$route" == / ]]; then
+              if [[ "$route" == / || "$route" == /en/ ]]; then
                 grep -Fq 'crown-prince-720.webp' "$dest" || return 1
                 test "$(grep -o 'class="verse"' "$dest" | wc -l)" -eq 4 || return 1
               else
@@ -65,7 +69,11 @@ jobs:
             curl -fsS --max-time 20 --compressed "https://$host/sitemap.xml" -o "$RUNNER_TEMP/site.xml" || return 1
             cmp -s "$RUNNER_TEMP/expected.xml" "$RUNNER_TEMP/site.xml" || return 1
             grep -Fq 'https://bl3os.com/cv/en/' "$RUNNER_TEMP/site.xml" || return 1
-            for path in favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
+            for path in poems/janah.webp poems/baloot.webp; do
+              status="$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "https://$host/$path")" || return 1
+              [[ "$status" == 404 || "$status" == 410 ]] || return 1
+            done
+            for path in assets/viewer.js assets/fonts/ruqaa-signature.woff2 assets/fonts/naskh.woff2 assets/fonts/newsreader-display.woff2 assets/crown-prince-1600.webp assets/crown-prince-2400.webp assets/crown-prince-3840.webp assets/crown-prince-8k.webp assets/mohammed-1920.webp assets/mohammed-3840.webp assets/mohammed-8k.webp poems/khatwa-2080.webp poems/khatwa-3072.webp poems/khatwa-8k.webp poems/khatwa-mobile-8k.webp assets/identity.css assets/alexandria-ar-latin.woff2 favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
               mkdir -p "$(dirname "$public/$path")"
               curl -fsS --max-time 20 --compressed "https://$host/$path" -o "$public/$path" || return 1
             done
@@ -82,11 +90,27 @@ jobs:
             [[ "$attempt" -lt 10 ]] || exit 1
             sleep 15
           done
-          for route in / /cv/ /cv/en/ /poems/; do
+          python3 - "$public" <<'PY'
+          import sys, pathlib
+          root = pathlib.Path(sys.argv[1])
+          for f in sorted((root / "assets/fonts").glob("*.woff2")):
+              assert f.read_bytes()[:4] == b"wOF2"
+              print("Font verified", f.name)
+          expected = {"assets/crown-prince-8k.webp":(7680,5199),"assets/mohammed-8k.webp":(7680,7680),"poems/khatwa-8k.webp":(6144,7680),"poems/khatwa-mobile-8k.webp":(4320,7680)}
+          for name, dims in expected.items():
+              b=(root / name).read_bytes()
+              assert b[8:16]==b'WEBPVP8 ' and b[23:26]==b'\x9d\x01\x2a', name
+              got=tuple(int.from_bytes(b[i:i+2], "little") & 16383 for i in (26,28))
+              assert got==dims, (name,got)
+              print('8K verified', name, got)
+          PY
+          for route in / /en/ /cv/ /cv/en/ /poems/ /poems/en/; do
             curl -fsS --max-time 20 --compressed -o /dev/null -w "HTML $route HTTP %{http_code} TTFB=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download}\n" "https://$host$route" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           live_key="$(curl -fsS --max-time 25 "$key_url" | tr -d '\r\n')"
           test "$live_key" = "$key"
+          curl -fsS --max-time 15 -o /dev/null -w "HTTPS status=%{http_code} TLS verify=%{ssl_verify_result}\n" "https://$host/"
+          curl -sS --max-time 15 -o /dev/null -w "HTTP entry=%{http_code} redirect=%{redirect_url}\n" "http://$host/" || echo "HTTP redirect could not be tested"
           python3 - "$RUNNER_TEMP/site.xml" > "$RUNNER_TEMP/urls" <<'PY'
           import sys, xml.etree.ElementTree as ET
           from urllib.parse import urlsplit
@@ -116,7 +140,7 @@ jobs:
             fi
           done < "$RUNNER_TEMP/urls"
           # Notify engines about legacy page redirects so stale results can be refreshed.
-          for path in identity/ en/identity/ media-kit/ en/media-kit/ en/ mohammed-bin-balous/ en/mohammed-bin-balous/; do
+          for path in identity/ en/identity/ media-kit/ en/media-kit/ mohammed-bin-balous/ en/mohammed-bin-balous/; do
             url="https://$host/$path"
             curl -fsS --max-time 20 "$url" -o "$RUNNER_TEMP/legacy.html"
             grep -Fq 'http-equiv="refresh"' "$RUNNER_TEMP/legacy.html"
@@ -124,7 +148,7 @@ jobs:
             echo "$url" >> "$RUNNER_TEMP/ready"
           done
           # Notify engines about URLs intentionally retired from the public site.
-          for path in al-balous/ salihiyah/nahed-portrait.webp salihiyah/saad-portrait.jpeg salihiyah/saleh.jpg salihiyah/wafaa.jpg salihiyah/al-dira.webp salihiyah/al-dira-close.webp; do
+          for path in poems/janah.webp poems/baloot.webp al-balous/ salihiyah/nahed-portrait.webp salihiyah/saad-portrait.jpeg salihiyah/saleh.jpg salihiyah/wafaa.jpg salihiyah/al-dira.webp salihiyah/al-dira-close.webp; do
             url="https://$host/$path"
             status="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$url" || true)"
             echo "$status $url (retired)" | tee -a "$GITHUB_STEP_SUMMARY"
