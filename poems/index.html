@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="/assets/alexandria-ar-latin.woff2" as="font" type="font/woff2" crossorigin>
 <title>خطوة في الضباب | قصائد محمد ناهض آل بلعوس</title>
 <meta name="description" content="ثلاث قصائد مصوّرة لمحمد ناهض آل بلعوس. خطوة في الضباب، وجناح من سكوت، ومَن تُرى فاز؟">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://bl3os.com/poems/">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
 <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
-<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#101b24">
+<link rel="icon" href="/icon-192.png?v=3" type="image/png" sizes="192x192">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+<link rel="manifest" href="/site.webmanifest?v=3">
+<meta name="theme-color" content="#0d1b24">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:type" content="article">
 <meta property="og:title" content="خطوة في الضباب | قصائد محمد ناهض آل بلعوس">
@@ -29,11 +30,11 @@
 a{color:inherit;text-decoration:none;text-underline-offset:.35em}a:hover,summary:hover{text-decoration:underline}
 :focus-visible{outline:3px solid var(--blue);outline-offset:5px}
 header,main,footer{width:var(--page);margin:auto}
-header,footer,.identity,nav,.choices,.caption{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header,footer,nav,.choices,.caption{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
 header,footer,.caption{justify-content:space-between}
 header{min-height:81px;border-bottom:1px solid var(--rule);padding:15px 0}
-.identity{gap:12px;font:bold 1.5rem/1.45 var(--serif)}
-.identity img{width:35px;height:35px}
+
+
 nav{font-size:.94rem;color:var(--muted);gap:26px}
 nav [aria-current]{color:var(--blue);font-weight:650}
 .intro{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin:clamp(24px,4vw,55px) 0 18px}
@@ -62,8 +63,8 @@ summary{color:var(--tone);cursor:pointer;font-weight:500;width:fit-content;text-
 .poem p{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:center;margin:0 0 .4em}
 footer{border-top:1px solid var(--rule);font-size:.85rem;padding:1.75rem 0 2.5rem;color:var(--muted)}
 @media(max-width:900px){.poem p{display:block;text-align:right}.poem span{display:block}.poem span+span{text-align:left}.poem p+p{margin-top:1em}}
-@media(max-width:740px){:root{--page:min(92%,540px)}header{min-height:66px;gap:12px}.identity{font-size:1.18rem;gap:7px}.identity img{width:27px;height:27px}nav{gap:12px;font-size:.85rem}header nav a:nth-child(3){display:none}.intro{gap:10px;margin-bottom:1.4rem}.choices{font-size:.87rem;gap:.8rem}article{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:28px 0 38px}#baloot .copy{order:0}.copy{display:contents}figure{order:3;margin-top:21px}details{order:4;margin-top:18px}h2{margin:.32em 0 .15em}h3{margin:.5em 0 .2em;font-size:1.4rem}.bio{line-height:1.85}.poem{font-size:1.38rem}footer{gap:12px}.caption span{font-size:.8rem}}
-@media(max-width:382px){nav a[aria-current]{display:none}.choices a+a{padding-inline-start:.7rem}.caption{font-size:.8rem}.caption span{font-size:.74rem}}
+@media(max-width:740px){:root{--page:min(92%,540px)}header{min-height:66px;gap:12px}nav{gap:12px;font-size:.85rem}.intro{gap:10px;margin-bottom:1.4rem}.choices{font-size:.87rem;gap:.8rem}article{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:28px 0 38px}#baloot .copy{order:0}.copy{display:contents}figure{order:3;margin-top:21px}details{order:4;margin-top:18px}h2{margin:.32em 0 .15em}h3{margin:.5em 0 .2em;font-size:1.4rem}.bio{line-height:1.85}.poem{font-size:1.38rem}footer{gap:12px}.caption span{font-size:.8rem}}
+@media(max-width:382px){.choices a+a{padding-inline-start:.7rem}.caption{font-size:.8rem}.caption span{font-size:.74rem}}
 @media print{body{color:#141e23;background:white}footer,header,nav,.choices,details,.caption a,.intro{display:none}article{display:block;break-after:page;--tone:#203945!important;border:0;padding:0}article:last-child{break-after:auto}figure{width:62%;margin:1rem auto 0}.caption{color:#273844}h2{font-size:24pt}.bio{font-size:14pt}}
 
 #khatwa .copy{min-width:0}
@@ -111,9 +112,7 @@ nav.choices>a{white-space:nowrap}
           "name": "خطوة في الضباب",
           "genre": "شعر",
           "inLanguage": "ar-SA",
-          "author": {
-            "@id": "https://bl3os.com/#mohammed"
-          },
+          "author": {"@type":"Person","@id":"https://bl3os.com/#mohammed","name":"محمد ناهض آل بلعوس"},
           "image": [
             "https://bl3os.com/poems/khatwa.png",
             "https://bl3os.com/poems/khatwa.webp",
@@ -131,9 +130,7 @@ nav.choices>a{white-space:nowrap}
           "name": "جناحٌ من سُكوت",
           "genre": "شعر",
           "inLanguage": "ar-SA",
-          "author": {
-            "@id": "https://bl3os.com/#mohammed"
-          },
+          "author": {"@type":"Person","@id":"https://bl3os.com/#mohammed","name":"محمد ناهض آل بلعوس"},
           "image": [
             "https://bl3os.com/poems/janah.webp"
           ]
@@ -149,9 +146,7 @@ nav.choices>a{white-space:nowrap}
           "name": "مَن تُرى فازَ؟",
           "genre": "شعر",
           "inLanguage": "ar-SA",
-          "author": {
-            "@id": "https://bl3os.com/#mohammed"
-          },
+          "author": {"@type":"Person","@id":"https://bl3os.com/#mohammed","name":"محمد ناهض آل بلعوس"},
           "image": [
             "https://bl3os.com/poems/baloot.webp"
           ]
@@ -161,10 +156,12 @@ nav.choices>a{white-space:nowrap}
   }
 }
 </script>
+
+<link rel="stylesheet" href="/assets/identity.css">
 </head>
 <body id="top">
 <header>
-<a class="identity" href="/"><img src="/salihiyah/mark.svg" alt="" width="35" height="35">محمد ناهض آل بلعوس</a>
+<a href="/" class="brand" dir="rtl" aria-label="محمد ناهض آل بلعوس · Al-Bl3os"><img src="/salihiyah/mark.svg?v=3" width="62" height="62" alt="" decoding="sync"><span class="brand-copy"><span lang="ar">محمد ناهض آل بلعوس</span><span class="brand-latin" lang="en" dir="ltr">Al-Bl3os</span></span></a>
 <nav aria-label="القائمة الرئيسية"><a href="/">الرئيسية</a><a href="/poems/" aria-current="page">القصائد</a><a href="/cv/">السيرة الذاتية</a></nav>
 </header>
 <main>
@@ -173,6 +170,7 @@ nav.choices>a{white-space:nowrap}
 <div class="copy">
 <p class="label">حُلم · بحر الكامل</p>
 <h2 id="khatwa-title">خطوة في الضباب</h2>
+<p class="poet"><span>الشاعر</span> <a rel="author" href="/#profile">محمد ناهض آل بلعوس</a></p>
 <p class="opening"><span>أغمضت عيني والدعاء على فمي</span> <span>فإذا بمن أدعو له في الحُلم</span></p>
 <details><summary>قراءة القصيدة كاملة بخط كبير</summary>
 <div class="poem">
@@ -191,6 +189,7 @@ nav.choices>a{white-space:nowrap}
 <div class="copy">
 <p class="label">الخطاب الليليّ · بحر الكامل</p>
 <h2 id="p1">جناحٌ من سُكوت</h2>
+<p class="poet"><span>الشاعر</span> <a rel="author" href="/#profile">محمد ناهض آل بلعوس</a></p>
 <h3>حلمي الأوّل</h3>
 <p class="bio">رأيتُ في منامي، في ليلٍ دامس ومكانٍ مكشوف، وليّ العهد الأمير محمد بن سلمان يخاطب جموع المسلمين. أقبلتُ من يمين المنصّة حتى حاذيتُ كتفه الأيمن، وعيني عليه. وسمعتُ أبي من خلفي يناديني «يا محمد»، كأنّه يهديني.</p>
 <details><summary>قراءة القصيدة بخطّ كبير</summary>
@@ -207,6 +206,7 @@ nav.choices>a{white-space:nowrap}
 <div class="copy">
 <p class="label">مجلس البلوت · بحر الرَّمَل</p>
 <h2 id="p2">مَن تُرى فازَ؟</h2>
+<p class="poet"><span>الشاعر</span> <a rel="author" href="/#profile">محمد ناهض آل بلعوس</a></p>
 <p class="bio">في هذا المشهد المتخيَّل، يجلس والدي ناهض قبالة الملك سلمان. يلعبان البلوت شريكين، وعلى جانبيهما لاعبان آخران. بين الورق والنظرات، تبقى الضحكة في الذاكرة ويضيع حساب النقاط.</p>
 <details><summary>قراءة القصيدة بخطّ كبير</summary>
 <div class="poem">
