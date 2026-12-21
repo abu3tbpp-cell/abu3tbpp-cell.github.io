@@ -121,3 +121,49 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
     .intro h1 {font-size:1.8rem}
   }
 }
+@media screen {
+  .hero-copy,.vision-copy, article .copy {min-width:0}
+  .header nav,.header nav a,header nav,header nav a {max-width:100%}
+  .brand-copy {min-width:0}
+  html[lang=en] #tribute-title {letter-spacing:-.028em;line-height:1.23}
+  html[lang=en] .hero-copy h1 {line-height:1.24}
+  .tribute .translation .verse {display:block;line-height:1.7;font-size:clamp(.88rem,1.12vw,1.05rem)}
+  .tribute .translation .verse span {display:block;text-align:start}
+  .tribute .translation .verse span+span {padding-inline-start:.8em}
+  .english-poem [lang=ar] .poem {font-size:1rem;color:var(--ink)}
+  .english-poem [lang=ar] .poem p span {display:block}
+  .english-poem [lang=ar] .poem p span+span {text-align:left}
+  .english-poem [lang=ar] .poem p+p {margin-block-start:1rem}
+  .english-poem p.poet {line-height:1.8}
+  html[dir=rtl] #khatwa .poet {font-size:1.02rem;margin:.4rem 0 1rem}
+  html[dir=rtl] #khatwa .poet a {font-weight:530}
+  html[dir=rtl] #khatwa .poem {border-block:1px solid var(--line);padding:1.1rem 0;line-height:1.95;font-size:clamp(1.06rem,1.49vw,1.34rem)}
+  html[dir=rtl] #khatwa .poem span+span {text-align:end}
+  html[dir=ltr] #khatwa .poem span+span {text-align:start}
+  #khatwa .caption {display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;margin-top:1rem}
+  #khatwa .downloads {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem 1rem}
+  #khatwa .downloads a {display:inline-flex;align-items:center;font-size:.94rem;min-height:44px;line-height:1.55}
+  #khatwa .note {display:block;clear:both;color:var(--muted);line-height:1.7}
+  #khatwa figure {margin:0}
+  .header nav a:focus-visible,header nav a:focus-visible {outline-offset:2px}
+  @media (max-width: 1000px) {
+    .header nav, .header nav a, html[lang=en] .header nav a {font-size:.8rem}
+    html[lang=en] .header nav {gap:14px}
+    .header nav {flex-wrap:wrap;row-gap:0}
+  }
+  @media(max-width:760px) {
+    header nav,.header nav,html[lang=en] .header nav{gap:4px 8px;flex-wrap:wrap;justify-content:space-between}
+    header nav a,.header nav a,html[lang=en] .header nav a{font-size:clamp(.7rem,3.3vw,.91rem);min-height:40px;display:inline-flex;align-items:center}
+    html[dir=rtl] #khatwa .poem {font-size:clamp(.98rem,4.15vw,1.18rem)}
+    html[dir=rtl] #khatwa .poem span {padding-inline-start:0;text-indent:0}
+    #khatwa .downloads a {font-size:.875rem}
+    .hero-copy h1,html[lang=en] .hero-copy h1{overflow-wrap:anywhere}
+    .caption,.caption .note{font-size:.81rem}
+    .intro-links {row-gap:6px}
+  }
+  @media(max-width:360px){
+    header nav,.header nav,html[lang=en] .header nav{column-gap:4px}
+    .header nav a,html[lang=en] .header nav a{font-size:.68rem}
+    #khatwa .downloads a{font-size:.8rem}
+  }
+}
