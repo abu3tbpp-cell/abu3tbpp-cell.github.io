@@ -8,6 +8,7 @@ on:
       - '**/*.html'
       - 'sitemap.xml'
       - 'robots.txt'
+      - 'site.webmanifest'
       - 'salihiyah/**'
       - 'assets/**'
       - '**/*.css'
@@ -29,10 +30,48 @@ jobs:
           host=bl3os.com
           key=4cb5f0607c6744a7b143bff65a39a2f9
           key_url="https://$host/$key.txt"
-          if [[ "$GITHUB_EVENT_NAME" == push ]]; then sleep 75; fi
+          # Wait for the current public pages and image assets, not only for an HTTP 200.
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then sleep 35; fi
+          public="$RUNNER_TEMP/live"
+          mkdir -p "$public"
+          verify_site() {
+            for route in / /cv/ /cv/en/; do
+              dest="$public${route}index.html"
+              mkdir -p "$(dirname "$dest")"
+              curl -fsS --max-time 15 --compressed "https://$host$route" -o "$dest" || return 1
+              grep -Fq "rel=\"canonical\" href=\"https://$host$route\"" "$dest" || return 1
+              grep -Fq '/assets/mohammed-original.webp' "$dest" || return 1
+              grep -Fq 'Al-Bl3os' "$dest" || return 1
+              if [[ "$route" == / ]]; then
+                grep -Fq 'crown-prince-720.webp' "$dest" || return 1
+                test "$(grep -o 'class="verse"' "$dest" | wc -l)" -eq 4 || return 1
+              else
+                grep -Fq 'id="samples"' "$dest" || return 1
+                test "$(grep -o '<li><span>' "$dest" | wc -l)" -eq 31 || return 1
+              fi
+            done
+            curl -fsS --max-time 20 --compressed "https://$host/sitemap.xml" -o "$RUNNER_TEMP/site.xml" || return 1
+            grep -Fq 'https://bl3os.com/cv/en/' "$RUNNER_TEMP/site.xml" || return 1
+            for path in favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
+              mkdir -p "$(dirname "$public/$path")"
+              curl -fsS --max-time 20 --compressed "https://$host/$path" -o "$public/$path" || return 1
+            done
+            cmp -s "$public/favicon.svg" "$public/salihiyah/mark.svg" || return 1
+            cmp -s "$public/apple-touch-icon.png" "$public/salihiyah/touch.png" || return 1
+            for img in "$public"/assets/*.webp; do
+              [[ "$(head -c 12 "$img" | tail -c 4)" == WEBP ]] || return 1
+            done
+          }
+          for attempt in {1..10}; do
+            if verify_site; then echo 'Verified live HTML, canonical URLs, four verses, 31 training entries per CV, sample sections, WebP files and matching icons.'; break; fi
+            [[ "$attempt" -lt 10 ]] || exit 1
+            sleep 15
+          done
+          for route in / /cv/ /cv/en/; do
+            curl -fsS --max-time 20 --compressed -o /dev/null -w "HTML $route HTTP %{http_code} TTFB=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download}\n" "https://$host$route" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
           live_key="$(curl -fsS --max-time 25 "$key_url" | tr -d '\r\n')"
           test "$live_key" = "$key"
-          curl -fsS --retry 3 --max-time 30 "https://$host/sitemap.xml" -o "$RUNNER_TEMP/site.xml"
           python3 - "$RUNNER_TEMP/site.xml" > "$RUNNER_TEMP/urls" <<'PY'
           import sys, xml.etree.ElementTree as ET
           from urllib.parse import urlsplit
@@ -43,6 +82,8 @@ jobs:
               sys.exit('Missing homepage in live sitemap')
           for path in ('mark.svg', 'touch.png'):
               urls['https://bl3os.com/salihiyah/' + path] = None
+          for path in ('favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','m-icon.svg','assets/crown-prince-720.webp'):
+              urls['https://bl3os.com/' + path] = None
           for url in urls:
               parts = urlsplit(url)
               if parts.scheme != 'https' or parts.netloc != 'bl3os.com' or not url.isprintable():
@@ -59,6 +100,14 @@ jobs:
               failed=1
             fi
           done < "$RUNNER_TEMP/urls"
+          # Notify engines about legacy page redirects so stale results can be refreshed.
+          for path in identity/ en/identity/ media-kit/ en/media-kit/ en/ mohammed-bin-balous/ en/mohammed-bin-balous/; do
+            url="https://$host/$path"
+            curl -fsS --max-time 20 "$url" -o "$RUNNER_TEMP/legacy.html"
+            grep -Fq 'http-equiv="refresh"' "$RUNNER_TEMP/legacy.html"
+            grep -Fq 'url=https://bl3os.com/' "$RUNNER_TEMP/legacy.html"
+            echo "$url" >> "$RUNNER_TEMP/ready"
+          done
           # Notify engines about URLs intentionally retired from the public site.
           for path in al-balous/ salihiyah/nahed-portrait.webp salihiyah/saad-portrait.jpeg salihiyah/saleh.jpg salihiyah/wafaa.jpg salihiyah/al-dira.webp salihiyah/al-dira-close.webp; do
             url="https://$host/$path"
