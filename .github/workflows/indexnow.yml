@@ -40,7 +40,7 @@ jobs:
             "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/sitemap.xml" \
             -o "$RUNNER_TEMP/expected.xml"
           verify_site() {
-            for route in / /en/ /cv/ /cv/en/ /poems/ /poems/en/; do
+            for route in / /en/ /cv/ /cv/en/ /poems/ /poems/en/ /poems/crown-prince/ /poems/en/crown-prince/ /press/ /en/press/; do
               dest="$public${route}index.html"
               mkdir -p "$(dirname "$dest")"
               curl -fsS --max-time 15 --compressed "https://$host$route" -o "$dest" || return 1
@@ -50,21 +50,39 @@ jobs:
               grep -Fq '/assets/viewer.js' "$dest" || return 1
               grep -Fq 'class="artwork"' "$dest" || return 1
               grep -Fq '/assets/identity.css?v=6' "$dest" || return 1
-              if [[ "$route" == /poems/* ]]; then
-                if grep -Eq 'janah|baloot' "$dest"; then return 1; fi
-                grep -Fq 'id="khatwa"' "$dest" || return 1
-                grep -Fq 'application/ld+json' "$dest" || return 1
-                continue
-              fi
-              grep -Fq '/assets/mohammed-original.webp' "$dest" || return 1
+              grep -Fq 'application/ld+json' "$dest" || return 1
               grep -Fq 'Al-Bl3os' "$dest" || return 1
-              if [[ "$route" == / || "$route" == /en/ ]]; then
-                grep -Fq 'crown-prince-720.webp' "$dest" || return 1
-                test "$(grep -o 'class="verse"' "$dest" | wc -l)" -eq 4 || return 1
-              else
-                grep -Fq 'id="samples"' "$dest" || return 1
-                test "$(grep -o '<li><span>' "$dest" | wc -l)" -eq 31 || return 1
-              fi
+              test "$(grep -o 'rel="alternate" hreflang="' "$dest" | wc -l)" -eq 4 || return 1
+              for lang in ar ar-SA en x-default; do
+                grep -Fq "rel=\"alternate\" hreflang=\"$lang\" href=\"https://$host/" "$dest" || return 1
+              done
+              if grep -Eqi 'janah|baloot' "$dest"; then return 1; fi
+              case "$route" in
+                /poems/crown-prince/|/poems/en/crown-prince/)
+                  grep -Fq 'id="tribute"' "$dest" || return 1
+                  grep -Fq '/assets/crown-prince-720.webp' "$dest" || return 1
+                  test "$(grep -o 'class="verse"' "$dest" | wc -l)" -eq 4 || return 1
+                  ;;
+                /poems/|/poems/en/)
+                  grep -Fq 'id="khatwa"' "$dest" || return 1
+                  ;;
+                /press/|/en/press/)
+                  grep -Fq 'id="bio"' "$dest" || return 1
+                  grep -Fq '/assets/mohammed-original.webp' "$dest" || return 1
+                  grep -Fq 'href="mailto:m@bl3os.com"' "$dest" || return 1
+                  ;;
+                /|/en/)
+                  grep -Fq '/assets/mohammed-original.webp' "$dest" || return 1
+                  grep -Fq '/assets/crown-prince-720.webp' "$dest" || return 1
+                  test "$(grep -o 'class="verse"' "$dest" | wc -l)" -eq 4 || return 1
+                  ;;
+                /cv/|/cv/en/)
+                  grep -Fq '/assets/mohammed-original.webp' "$dest" || return 1
+                  grep -Fq 'id="samples"' "$dest" || return 1
+                  test "$(grep -o '<li><span>' "$dest" | wc -l)" -eq 31 || return 1
+                  ;;
+                *) return 1 ;;
+              esac
             done
             curl -fsS --max-time 20 --compressed "https://$host/sitemap.xml" -o "$RUNNER_TEMP/site.xml" || return 1
             cmp -s "$RUNNER_TEMP/expected.xml" "$RUNNER_TEMP/site.xml" || return 1
@@ -73,9 +91,14 @@ jobs:
               status="$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "https://$host/$path")" || return 1
               [[ "$status" == 404 || "$status" == 410 ]] || return 1
             done
-            for path in assets/viewer.js assets/fonts/plex-400.woff2 assets/fonts/plex-600.woff2 assets/crown-prince-1600.webp assets/crown-prince-2400.webp assets/crown-prince-3840.webp assets/crown-prince-8k.webp assets/mohammed-1920.webp assets/mohammed-3840.webp assets/mohammed-8k.webp poems/khatwa-2080.webp poems/khatwa-3072.webp poems/khatwa-8k.webp poems/khatwa-mobile-8k.webp assets/identity.css favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
+            for path in robots.txt assets/bio-ar.txt assets/bio-en.txt assets/edition.js assets/viewer.js assets/fonts/plex-400.woff2 assets/fonts/plex-600.woff2 assets/crown-prince-1600.webp assets/crown-prince-2400.webp assets/crown-prince-3840.webp assets/crown-prince-8k.webp assets/mohammed-1920.webp assets/mohammed-3840.webp assets/mohammed-8k.webp poems/khatwa-2080.webp poems/khatwa-3072.webp poems/khatwa-8k.webp poems/khatwa-mobile-8k.webp assets/identity.css favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
               mkdir -p "$(dirname "$public/$path")"
               curl -fsS --max-time 20 --compressed "https://$host/$path" -o "$public/$path" || return 1
+            done
+            grep -Eiq '^sitemap:[[:space:]]*https://bl3os[.]com/sitemap[.]xml[[:space:]]*$' "$public/robots.txt" || return 1
+            for path in assets/bio-ar.txt assets/bio-en.txt assets/edition.js; do
+              [[ -s "$public/$path" ]] || return 1
+              if grep -Eiq '<!doctype html|<html' "$public/$path"; then return 1; fi
             done
             grep -Fq -- '-apple-system' "$public/assets/identity.css" || return 1
             grep -Fq 'plex-400.woff2' "$public/assets/identity.css" || return 1
@@ -106,7 +129,7 @@ jobs:
               assert got==dims, (name,got)
               print('8K verified', name, got)
           PY
-          for route in / /en/ /cv/ /cv/en/ /poems/ /poems/en/; do
+          for route in / /en/ /cv/ /cv/en/ /poems/ /poems/en/ /poems/crown-prince/ /poems/en/crown-prince/ /press/ /en/press/; do
             curl -fsS --max-time 20 --compressed -o /dev/null -w "HTML $route HTTP %{http_code} TTFB=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download}\n" "https://$host$route" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           live_key="$(curl -fsS --max-time 25 "$key_url" | tr -d '\r\n')"
@@ -116,11 +139,29 @@ jobs:
           python3 - "$RUNNER_TEMP/site.xml" > "$RUNNER_TEMP/urls" <<'PY'
           import sys, xml.etree.ElementTree as ET
           from urllib.parse import urlsplit
-          urls = dict.fromkeys((n.text or '').strip() for n in ET.parse(sys.argv[1]).iterfind('.//{*}loc'))
-          if 'https://bl3os.com/cv/' not in urls:
-              sys.exit('Updated sitemap not deployed yet')
-          if 'https://bl3os.com/' not in urls:
-              sys.exit('Missing homepage in live sitemap')
+          root = ET.parse(sys.argv[1]).getroot()
+          ns = {'s':'http://www.sitemaps.org/schemas/sitemap/0.9', 'img':'http://www.google.com/schemas/sitemap-image/1.1', 'x':'http://www.w3.org/1999/xhtml'}
+          pairs = [('/', '/en/'), ('/cv/', '/cv/en/'), ('/poems/', '/poems/en/'), ('/poems/crown-prince/', '/poems/en/crown-prince/'), ('/press/', '/en/press/')]
+          base = 'https://bl3os.com'
+          expected = {}
+          for ar, en in pairs:
+              for path in (ar, en):
+                  expected[base+path] = {'ar':base+ar,'ar-SA':base+ar,'en':base+en,'x-default':base+ar}
+          rows = root.findall('s:url', ns)
+          pages = [(row.findtext('s:loc','',ns) or '').strip() for row in rows]
+          if len(pages) != 10 or set(pages) != set(expected):
+              sys.exit('Expected exactly the ten public canonical page URLs')
+          images = {}
+          for row, page in zip(rows, pages):
+              links = row.findall('x:link[@rel="alternate"]', ns)
+              if len(links) != 4 or {n.get('hreflang'):n.get('href') for n in links} != expected[page]:
+                  sys.exit('Invalid alternate links for '+page)
+              for img in row.findall('img:image/img:loc', ns):
+                  images[(img.text or '').strip()] = None
+          if len(images) != 11:
+              sys.exit('Expected eleven unique image locations')
+          urls = dict.fromkeys(pages + list(images))
+          print('SEO verified 10 pages, 11 unique images and four alternate links per page.', file=sys.stderr)
           for path in ('mark.svg', 'touch.png'):
               urls['https://bl3os.com/salihiyah/' + path] = None
           for path in ('favicon.ico','favicon-96x96.png','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','m-icon.svg','assets/crown-prince-720.webp'):
@@ -146,7 +187,17 @@ jobs:
             url="https://$host/$path"
             curl -fsS --max-time 20 "$url" -o "$RUNNER_TEMP/legacy.html"
             grep -Fq 'http-equiv="refresh"' "$RUNNER_TEMP/legacy.html"
-            grep -Fq 'url=https://bl3os.com/' "$RUNNER_TEMP/legacy.html"
+            case "$path" in
+              identity/) target="/" ;;
+              en/identity/) target="/en/" ;;
+              media-kit/) target="/press/" ;;
+              en/media-kit/) target="/en/press/" ;;
+              mohammed-bin-balous/) target="/cv/" ;;
+              en/mohammed-bin-balous/) target="/cv/en/" ;;
+              *) exit 1 ;;
+            esac
+            grep -Fq "url=https://$host$target\"" "$RUNNER_TEMP/legacy.html"
+            grep -Fq "rel=\"canonical\" href=\"https://$host$target\"" "$RUNNER_TEMP/legacy.html"
             echo "$url" >> "$RUNNER_TEMP/ready"
           done
           # Notify engines about URLs intentionally retired from the public site.
@@ -158,6 +209,15 @@ jobs:
               echo "$url" >> "$RUNNER_TEMP/ready"
             else
               failed=1
+            fi
+          done
+          # Only notify deletion of additional legacy URLs if the live response confirms removal.
+          for path in as-salihiya/ majlis-saleh-bin-balous/ ghadabin/ ghadabin-diyar/; do
+            url="https://$host/$path"
+            status="$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "$url" || true)"
+            echo "$status $url (legacy check)" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [[ "$status" == 404 || "$status" == 410 ]]; then
+              echo "$url" >> "$RUNNER_TEMP/ready"
             fi
           done
           test -s "$RUNNER_TEMP/ready"

@@ -1,6 +1,6 @@
 const path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'..');
-const pages={home:'/',cv:'/cv/',en:'/cv/en/',poems:'/poems/',homeen:'/en/',poemsen:'/poems/en/'};
+const pages={home:'/',cv:'/cv/',en:'/cv/en/',poems:'/poems/',homeen:'/en/',poemsen:'/poems/en/',ded:'/poems/crown-prince/',deden:'/poems/en/crown-prince/',press:'/press/',pressen:'/en/press/'};
 const widths=(process.env.WIDTHS||'320,360,390,430,610,720,760,761,820,940,980,1001,1024,1280,1500,1920,3840,7680').split(',').map(Number);
 const out=path.join(__dirname,process.env.SHOTS||'shots');
 fs.mkdirSync(out,{recursive:true});
@@ -29,9 +29,9 @@ fs.mkdirSync(out,{recursive:true});
     const all=sel=>[...document.querySelectorAll(sel)], rect=e=>e.getBoundingClientRect(),visible=e=>rect(e).height>0&&rect(e).width>0&&getComputedStyle(e).visibility!=='hidden',label=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:e.className&&typeof e.className==='string'?'.'+e.className.trim().replaceAll(' ','.'):'')+':'+(e.textContent||'').trim().slice(0,30);
     const textRows=e=>{let r=document.createRange();r.selectNodeContents(e);return [...new Set([...r.getClientRects()].filter(r=>r.width>1).map(r=>Math.round(r.y+r.height/2)).sort((a,b)=>a-b).filter((y,i,a)=>!i||y-a[i-1]>7))].length};
     const bylines=all('p.poet'),issues=[];
-    const english=['en','homeen','poemsen'].includes(key);
+    const english=['en','homeen','poemsen','deden','pressen'].includes(key);
     const namesByline=bylines.map(e=>e.textContent.trim());
-    if(bylines.length!==({home:1,cv:0,en:0,poems:1,homeen:2,poemsen:1}[key])||bylines.length&&(!namesByline.includes('الشاعر محمد ناهض آل بلعوس')||!visible(bylines[0])))issues.push('wrong or hidden poet');
+    if(bylines.length!==({home:1,cv:0,en:0,poems:1,homeen:2,poemsen:1,ded:1,deden:2,press:0,pressen:0}[key])||bylines.length&&(!namesByline.includes('الشاعر محمد ناهض آل بلعوس')||!visible(bylines[0])))issues.push('wrong or hidden poet');
     if(key==='homeen'&&!namesByline.includes('Poet Mohammed Nahed Al Balous'))issues.push('wrong English byline');
     if(![...document.fonts].some(f=>f.family.includes('IBM Plex Sans Arabic')&&f.status==='loaded'))issues.push('missing local sans fallback');
     if(!all('header .brand img')[0].naturalWidth)issues.push('missing mark');
@@ -50,7 +50,7 @@ fs.mkdirSync(out,{recursive:true});
     for(const h of all('h1,h2,h3,header a'))if(visible(h)&&h.clientHeight>1&&h.scrollHeight>h.clientHeight+3&&getComputedStyle(h).overflowY==='hidden')issues.push('cropped '+label(h));
     let rows=all('h1,h2').filter(visible).map(e=>[label(e),textRows(e)]);
     let verse=all('.verse span').map(e=>textRows(e));if(verse.some(v=>v>1))warnings.push('verse wraps '+verse.join(','));
-    if(key==='home'&&verse.length!==8)issues.push('verse spans '+verse.length);
+    if((key==='home'||key.startsWith('ded'))&&verse.length!==8)issues.push('verse spans '+verse.length);
     const courses=all('ul.course-list > li').length;
     if(['cv','en'].includes(key)){
       if(courses!==31)issues.push('courses '+courses);
@@ -59,7 +59,7 @@ fs.mkdirSync(out,{recursive:true});
     }
     if(!document.documentElement.lang.startsWith(english?'en':'ar')||doc.dir!==(english?'ltr':'rtl'))issues.push('lang/dir');
     for(const a of all('a[href]'))if(a.origin===location.origin&&a.pathname===location.pathname&&a.hash&&!document.getElementById(decodeURIComponent(a.hash.slice(1))))issues.push('missing '+a.hash);
-    const alt={home:'/en/',homeen:'/',poems:'/poems/en/',poemsen:'/poems/',cv:'/cv/en/',en:'/cv/'}[key];
+    const alt={home:'/en/',homeen:'/',poems:'/poems/en/',poemsen:'/poems/',ded:'/poems/en/crown-prince/',deden:'/poems/crown-prince/',press:'/en/press/',pressen:'/press/',cv:'/cv/en/',en:'/cv/'}[key];
     if(!live.some(e=>e.pathname===alt))issues.push('missing alternate');
     if(key.startsWith('poems')){
       if(all('article').length!==1||all('article#khatwa .poem p span').length!==10)issues.push('poetry corpus');
@@ -104,6 +104,24 @@ fs.mkdirSync(out,{recursive:true});
      if(await p.locator('dialog[open]').count())data.issues.push('close');
      console.log('Viewer',key,view);
    }
+   if(!await p.locator('footer a.imprint').isVisible())data.issues.push('rights link');
+   if(width===390 && key.startsWith('press')){
+     await p.locator('.copy-button').click({timeout:3000});
+     await p.waitForFunction(()=>document.querySelector('#feedback').textContent.length>0,null,{timeout:4000});
+     if(!await p.locator('#rights').isVisible())data.issues.push('missing permissions');
+   }
+   if(width===390 && /^(home|poems|ded)/.test(key)){
+     await p.locator('.copy-cite').click({timeout:3000});
+     await p.waitForFunction(()=>document.querySelector('.edition [role=status]').textContent.length>0,null,{timeout:4000});
+     const waiting=p.waitForEvent('download',{timeout:12000});
+     await p.locator('.save-card').click({timeout:3000});
+     const d=await waiting;
+     const f=path.join(out,'card-'+key+'.png');
+     await d.saveAs(f);
+     const b=fs.readFileSync(f);
+     if(b.readUInt32BE(16)!==3072||b.readUInt32BE(20)!==3840||b.length<50000)data.issues.push('card export invalid');
+     console.log('Card tested',key,b.length);
+   }
    data.issues.push(...network);network.clear();
    if(data.issues.length)bad++;
    results.push(data);console.log(key,width,'head:'+data.headerH,'nav:'+data.nav.length, data.issues.length?'FAIL '+data.issues.join(', '):'PASS',data.warnings.join(' | '));
@@ -117,7 +135,7 @@ fs.mkdirSync(out,{recursive:true});
   }
   await p.close();
  }
- for(const k of [['home','poems'],['cv','en'],['homeen','poemsen']])await Promise.all(k.map(test));
+ for(const k of [['home','poems'],['cv','en'],['homeen','poemsen'],['ded','deden'],['press','pressen']])await Promise.all(k.map(test));
  fs.writeFileSync(path.join(out,'results.json'),JSON.stringify(results,null,2));
  console.log(results.length+' checks; '+bad+' failed; '+out);if(bad)process.exitCode=1;
  }finally{await browser.close()}

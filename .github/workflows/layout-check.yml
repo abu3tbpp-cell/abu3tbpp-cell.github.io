@@ -1,4 +1,4 @@
-name: Check native type and poem alignment
+name: Check multilingual routes, poetry cards and typography
 on:
   push:
     branches: ['qa/al-bl3os-type-20261221']

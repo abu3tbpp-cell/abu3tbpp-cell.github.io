@@ -1,9 +1,191 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-<url><loc>https://bl3os.com/</loc><lastmod>2026-12-21</lastmod><image:image><image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince-1170.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince.jpg</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince-720.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince-8k.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc></image:image></url>
-<url><loc>https://bl3os.com/en/</loc><lastmod>2026-12-21</lastmod><image:image><image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince-1170.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince.jpg</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince-720.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince-8k.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc></image:image></url>
-<url><loc>https://bl3os.com/cv/</loc><lastmod>2026-12-21</lastmod><image:image><image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc></image:image></url>
-<url><loc>https://bl3os.com/cv/en/</loc><lastmod>2026-12-21</lastmod><image:image><image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc></image:image></url>
-<url><loc>https://bl3os.com/poems/</loc><lastmod>2026-12-21</lastmod><image:image><image:loc>https://bl3os.com/poems/khatwa.png</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa-mobile.png</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa-8k.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa-mobile-8k.webp</image:loc></image:image></url>
-<url><loc>https://bl3os.com/poems/en/</loc><lastmod>2026-12-21</lastmod><image:image><image:loc>https://bl3os.com/poems/khatwa.png</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa-mobile.png</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa-8k.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/poems/khatwa-mobile-8k.webp</image:loc></image:image></url>
+<?xml version='1.0' encoding='UTF-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://bl3os.com/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-1170.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-720.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-8k.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-1170.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-720.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-8k.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/cv/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/cv/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/cv/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/cv/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/cv/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/cv/en/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/cv/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/cv/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/cv/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/cv/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/poems/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/poems/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/poems/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/poems/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/poems/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa-mobile.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa-8k.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa-mobile-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/poems/en/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/poems/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/poems/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/poems/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/poems/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa-mobile.png</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa-8k.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/poems/khatwa-mobile-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/poems/crown-prince/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/poems/crown-prince/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/poems/crown-prince/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/poems/en/crown-prince/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/poems/crown-prince/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-1170.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/poems/en/crown-prince/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/poems/crown-prince/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/poems/crown-prince/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/poems/en/crown-prince/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/poems/crown-prince/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-1170.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/crown-prince-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/press/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/press/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/press/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/press/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/press/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://bl3os.com/en/press/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://bl3os.com/press/"/>
+    <xhtml:link rel="alternate" hreflang="ar-SA" href="https://bl3os.com/press/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://bl3os.com/en/press/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://bl3os.com/press/"/>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://bl3os.com/assets/mohammed-8k.webp</image:loc>
+    </image:image>
+  </url>
 </urlset>
