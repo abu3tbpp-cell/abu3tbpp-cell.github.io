@@ -372,5 +372,16 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
 .stage img{flex:none;display:block;margin:auto;max-height:100%;max-width:100%;width:auto;height:auto;cursor:zoom-in}
 .stage.zoom img{max-width:none;max-height:none;width:auto;height:auto;cursor:zoom-out}
 @media(max-width:360px){.view-bar :is(a,button){font-size:.75rem}.pixels{font-size:.64rem}}
+@media screen {
+  html[lang=en] .royal-caption,.translation .verse span,html[lang=en] #khatwa .poem span{text-wrap:balance}
+  .english-poem[lang=ar],.english-poem [lang=ar]{line-height:1.9}
+  .tribute .poem.translation .verse span+span{padding-inline-start:.64em}
+  @media (max-width:480px) {
+    .tribute .poem.translation .verse{font-size:clamp(1.01rem,4.16vw,1.21rem);line-height:1.62}
+    .tribute .poem.translation .verse span+span{padding-inline-start:.36em}
+    html[lang=en] #khatwa .poem{font-size:clamp(1.06rem,4.37vw,1.18rem);line-height:1.65}
+    .poetry .copy .byline{line-height:1.7}
+  }
+}
 
 #khatwa .downloads a{gap:.34em}#khatwa .downloads bdi{color:var(--accent);font:490 .74rem/1.6 var(--type)}.originals summary{font-size:.78rem;cursor:pointer;padding:.35rem 0}.originals{margin-bottom:.5rem}
