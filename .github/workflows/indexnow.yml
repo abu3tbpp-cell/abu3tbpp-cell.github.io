@@ -47,7 +47,9 @@ jobs:
               grep -Fq "rel=\"canonical\" href=\"https://$host$route\"" "$dest" || return 1
               grep -Fq 'href="/favicon.ico"' "$dest" || return 1
               grep -Fq 'href="/favicon-96x96.png"' "$dest" || return 1
-              grep -Fq '/assets/identity.css?v=4' "$dest" || return 1
+              grep -Fq '/assets/viewer.js' "$dest" || return 1
+              grep -Fq 'class="artwork"' "$dest" || return 1
+              grep -Fq '/assets/identity.css?v=5' "$dest" || return 1
               if [[ "$route" == /poems/* ]]; then
                 if grep -Eq 'janah|baloot' "$dest"; then return 1; fi
                 grep -Fq 'id="khatwa"' "$dest" || return 1
@@ -71,7 +73,7 @@ jobs:
               status="$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "https://$host/$path")" || return 1
               [[ "$status" == 404 || "$status" == 410 ]] || return 1
             done
-            for path in assets/identity.css assets/alexandria-ar-latin.woff2 favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
+            for path in assets/viewer.js assets/fonts/ruqaa-signature.woff2 assets/fonts/naskh.woff2 assets/fonts/newsreader-display.woff2 assets/crown-prince-1600.webp assets/crown-prince-2400.webp assets/crown-prince-3840.webp assets/crown-prince-8k.webp assets/mohammed-1920.webp assets/mohammed-3840.webp assets/mohammed-8k.webp poems/khatwa-2080.webp poems/khatwa-3072.webp poems/khatwa-8k.webp poems/khatwa-mobile-8k.webp assets/identity.css assets/alexandria-ar-latin.woff2 favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
               mkdir -p "$(dirname "$public/$path")"
               curl -fsS --max-time 20 --compressed "https://$host/$path" -o "$public/$path" || return 1
             done
@@ -88,6 +90,20 @@ jobs:
             [[ "$attempt" -lt 10 ]] || exit 1
             sleep 15
           done
+          python3 - "$public" <<'PY'
+          import sys, pathlib
+          root = pathlib.Path(sys.argv[1])
+          for f in sorted((root / "assets/fonts").glob("*.woff2")):
+              assert f.read_bytes()[:4] == b"wOF2"
+              print("Font verified", f.name)
+          expected = {"assets/crown-prince-8k.webp":(7680,5199),"assets/mohammed-8k.webp":(7680,7680),"poems/khatwa-8k.webp":(6144,7680),"poems/khatwa-mobile-8k.webp":(4320,7680)}
+          for name, dims in expected.items():
+              b=(root / name).read_bytes()
+              assert b[8:16]==b'WEBPVP8 ' and b[23:26]==b'\x9d\x01\x2a', name
+              got=tuple(int.from_bytes(b[i:i+2], "little") & 16383 for i in (26,28))
+              assert got==dims, (name,got)
+              print('8K verified', name, got)
+          PY
           for route in / /en/ /cv/ /cv/en/ /poems/ /poems/en/; do
             curl -fsS --max-time 20 --compressed -o /dev/null -w "HTML $route HTTP %{http_code} TTFB=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download}\n" "https://$host$route" | tee -a "$GITHUB_STEP_SUMMARY"
           done
