@@ -1,4 +1,4 @@
-name: Submit Al Balous pages to IndexNow
+name: Submit BL3OS profile to IndexNow
 on:
   workflow_dispatch:
   push:
@@ -9,6 +9,8 @@ on:
       - 'sitemap.xml'
       - 'robots.txt'
       - 'salihiyah/**'
+      - 'assets/**'
+      - '**/*.css'
       - '**/*.webp'
       - '**/*.jpg'
       - '**/*.jpeg'
@@ -35,9 +37,11 @@ jobs:
           import sys, xml.etree.ElementTree as ET
           from urllib.parse import urlsplit
           urls = dict.fromkeys((n.text or '').strip() for n in ET.parse(sys.argv[1]).iterfind('.//{*}loc'))
+          if 'https://bl3os.com/assets/kafd-hero.webp' not in urls:
+              sys.exit('Updated sitemap not deployed yet')
           if 'https://bl3os.com/' not in urls:
               sys.exit('Missing homepage in live sitemap')
-          for path in ('sa.svg', 'mark.svg', 'touch.png'):
+          for path in ('mark.svg', 'touch.png'):
               urls['https://bl3os.com/salihiyah/' + path] = None
           for url in urls:
               parts = urlsplit(url)
@@ -55,6 +59,17 @@ jobs:
               failed=1
             fi
           done < "$RUNNER_TEMP/urls"
+          # Notify engines about URLs intentionally retired from the public site.
+          for path in al-balous/ salihiyah/nahed-portrait.webp salihiyah/saad-portrait.jpeg salihiyah/saleh.jpg salihiyah/wafaa.jpg salihiyah/al-dira.webp salihiyah/al-dira-close.webp; do
+            url="https://$host/$path"
+            status="$(curl -sS --max-time 20 -o /dev/null -w '%{http_code}' "$url" || true)"
+            echo "$status $url (retired)" | tee -a "$GITHUB_STEP_SUMMARY"
+            if [[ "$status" == 404 || "$status" == 410 || ( "$path" == al-balous/ && "$status" == 200 ) ]]; then
+              echo "$url" >> "$RUNNER_TEMP/ready"
+            else
+              failed=1
+            fi
+          done
           test -s "$RUNNER_TEMP/ready"
           jq -Rn --arg host "$host" --arg key "$key" --arg keyLocation "$key_url" '{host:$host,key:$key,keyLocation:$keyLocation,urlList:[inputs]}' < "$RUNNER_TEMP/ready" > "$RUNNER_TEMP/indexnow.json"
           status="$(curl -sS --max-time 30 -o "$RUNNER_TEMP/indexnow-response.txt" -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' --data-binary @"$RUNNER_TEMP/indexnow.json" 'https://api.indexnow.org/indexnow')"

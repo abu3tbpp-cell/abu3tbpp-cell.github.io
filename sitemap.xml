@@ -1,20 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url>
-    <loc>https://bl3os.com/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <image:image><image:loc>https://bl3os.com/salihiyah/al-dira-close.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/salihiyah/al-dira.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/salihiyah/wafaa.jpg</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/salihiyah/mohammed.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/salihiyah/nahed-portrait.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/salihiyah/saad-portrait.jpeg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://bl3os.com/al-balous/</loc>
-    <lastmod>2026-12-20</lastmod>
-    <image:image><image:loc>https://bl3os.com/salihiyah/mohammed.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/salihiyah/nahed-portrait.webp</image:loc></image:image>
-    <image:image><image:loc>https://bl3os.com/salihiyah/saad-portrait.jpeg</image:loc></image:image>
-  </url>
-</urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"><url><loc>https://bl3os.com/</loc><lastmod>2026-12-21</lastmod><image:image><image:loc>https://bl3os.com/assets/kafd-hero.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/mohammed-original.webp</image:loc></image:image><image:image><image:loc>https://bl3os.com/assets/crown-prince.jpg</image:loc></image:image></url></urlset>
