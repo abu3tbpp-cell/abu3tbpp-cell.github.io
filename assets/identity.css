@@ -1,11 +1,16 @@
 @font-face {
-  font-family: Alexandria;
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("./alexandria-ar-latin.woff2") format("woff2");
+  font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;
+  src:url("./fonts/plex-400.woff2") format("woff2")
 }
-:root { --type: Alexandria, "Geeza Pro", "Tahoma", sans-serif }
+@font-face {
+  font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;
+  src:url("./fonts/plex-600.woff2") format("woff2")
+}
+:root {--type:-apple-system,BlinkMacSystemFont,"IBM Plex Sans Arabic",system-ui,sans-serif}
+@supports (-webkit-touch-callout:none) {
+  :root {--type:-apple-system,system-ui,"IBM Plex Sans Arabic",sans-serif}
+}
+html{font-synthesis:none}
 body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .caption span { font-family: var(--type) }
 @media screen {
   :root {
@@ -30,40 +35,40 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
   }
   .brand img { display: block; width: 62px; height: 62px; filter: brightness(0) invert(.965) sepia(.065) }
   .brand-copy { display: grid; gap: 5px; align-items: center; justify-items: stretch; text-align:center }
-  .brand-latin { display: flex; align-items:center; color:#b5cfd2; gap: 10px; font-weight:450; font-size:.625rem; line-height:1.3; letter-spacing:.36em; text-transform:uppercase }
+  .brand-latin { display: flex; align-items:center; color:#b5cfd2; gap: 10px; font-weight:400; font-size:.625rem; line-height:1.3; letter-spacing:.36em; text-transform:uppercase }
   .brand-latin::before,.brand-latin::after { content:""; height:1px; background:#537077; flex:1 }
   .brand-latin::after {margin-inline-start:-.36em}
   .header nav,header nav { display:flex; align-items:center; gap:clamp(1rem,2.35vw,2rem); width:auto; flex-wrap:nowrap }
   .header nav a,header nav a,html[lang=en] .header nav a {
     padding: 10px 0; position:relative; display:block; font-size:.88rem;
-    font-weight:420; color:var(--muted); white-space:nowrap; line-height:1.65
+    font-weight:400; color:var(--muted); white-space:nowrap; line-height:1.65
   }
   .header nav [aria-current],header nav a[aria-current],header nav a:hover,.header nav a:hover { color:var(--ink);text-decoration:none }
   header nav a[aria-current]::after {
     content:"";position:absolute;inset: auto 0 0; height:1px; background:var(--accent)
   }
-  .kicker,.label { color:var(--accent); font-size:.885rem; font-weight:470; margin:0 0 .8rem }
+  .kicker,.label { color:var(--accent); font-size:.885rem; font-weight:400; margin:0 0 .8rem }
   .kicker { display:flex; align-items:center; gap:12px }
   .kicker::before { content:"";width:2rem;min-width:1.5rem; height:1px; background:currentColor }
   .royal-portrait, .hero-image {border-radius:0; border:0;background:none}
   .royal-caption {padding:12px 0 0; font-size:.78rem}
   .tribute { gap:clamp(34px,4.45vw,68px); padding-block:clamp(42px,4.2vw,60px); grid-template-columns:minmax(0,.89fr) minmax(0,1.11fr) }
-  #tribute-title { font-size:clamp(1.75rem,3.14vw,2.9rem); margin-bottom: 5px; font-weight:550 }
+  #tribute-title { font-size:clamp(1.75rem,3.14vw,2.9rem); margin-bottom: 5px; font-weight:600 }
   .tribute .muted { font-size:1rem; font-weight:400 }
-  .verse { font-size:clamp(.86rem,1.33vw,1.11rem); gap:1rem; font-weight:390; margin:11px 0 }
+  .verse { font-size:clamp(.86rem,1.33vw,1.11rem); gap:1rem; font-weight:400; margin:11px 0 }
   .tribute .poem {padding:13px 0; margin:22px 0 17px}
   .poet { display:flex; align-items:baseline; gap:.48em; font-size:1rem; color: var(--ink); margin:0 0 1.3rem; line-height:1.85 }
-  .poet span { color:var(--accent);font-size:.87em;font-weight:390 }
-  .poet a { font-weight:520; text-underline-offset:.36em }
+  .poet span { color:var(--accent);font-size:.87em;font-weight:400 }
+  .poet a { font-weight:600; text-underline-offset:.36em }
   .poet a:hover {color:var(--accent)}
   .photo-credit,.english-poem { font-size:.79rem }
   .hero-copy h1 {font-size:clamp(2rem,3.65vw,3.83rem)}
-  .lead,.programs h3,.sample-rows dt {font-weight:520}
+  .lead,.programs h3,.sample-rows dt {font-weight:600}
   .hero-copy>p:not(.kicker):not(.lead){font-size:1rem}
   .intro h1{font-size:clamp(2rem,3.5vw,3.5rem)}
   .copy h2 {font-size:clamp(1.9rem,3.1vw,3.1rem); margin:.25rem 0 .4rem}
   .copy h3 {margin:1.6rem 0 .45rem;font-size:1.35rem}
-  .copy .bio {font-size:clamp(1rem,1.32vw,1.2rem);line-height:2.06;font-weight:370}
+  .copy .bio {font-size:clamp(1rem,1.32vw,1.2rem);line-height:2.06;font-weight:400}
   #khatwa .opening { font-size:clamp(1rem,1.42vw,1.3rem); line-height:2 }
   article .poem {font-size:clamp(1.05rem,1.4vw,1.3rem)}
   article .poem p {display:block;text-align:right;margin:0}
@@ -136,7 +141,7 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
   .english-poem [lang=ar] .poem p+p {margin-block-start:1rem}
   .english-poem p.poet {line-height:1.8}
   html[dir=rtl] #khatwa .poet {font-size:1.02rem;margin:.4rem 0 1rem}
-  html[dir=rtl] #khatwa .poet a {font-weight:530}
+  html[dir=rtl] #khatwa .poet a {font-weight:600}
   html[dir=rtl] #khatwa .poem {border-block:1px solid var(--line);padding:1.1rem 0;line-height:1.95;font-size:clamp(1.06rem,1.49vw,1.34rem)}
   html[dir=rtl] #khatwa .poem span+span {text-align:end}
   html[dir=ltr] #khatwa .poem span+span {text-align:start}
@@ -168,17 +173,8 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
   }
 }
 
-@font-face{font-family:Signature;src:url("./fonts/ruqaa-signature.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
-@font-face{font-family:Naskh;src:url("./fonts/naskh.woff2") format("woff2");font-style:normal;font-weight:400 700;font-display:swap}
-@font-face{font-family:Newsreader;src:url("./fonts/newsreader-display.woff2") format("woff2");font-style:normal;font-weight:400 650;font-display:swap}
-:root{--arabic:Naskh,"Geeza Pro",serif;--roman:Newsreader,"Iowan Old Style",Georgia,serif}
-:lang(ar):is(h1,h2),#khatwa .poem:lang(ar),.tribute .poem:lang(ar){font-family:var(--arabic);letter-spacing:normal}
-:lang(en):is(h1,h2),#khatwa .poem:lang(en),.tribute .translation{font-family:var(--roman)}
-:lang(ar):is(h1,h2){font-weight:645;line-height:1.42}
-:lang(en):is(h1,h2){font-weight:490;letter-spacing:-.022em;line-height:1.13}
-.brand-copy>span[lang=ar],.poet a:lang(ar),.poet [lang=ar] a,.missing .signature-name{
-  font-family:Signature,var(--arabic);font-weight:700;letter-spacing:normal;font-synthesis:none
-}
+h1,h2,h3,.brand,.poet a,.missing .signature-name{font-weight:600;letter-spacing:normal}
+h1:lang(en),h2:lang(en){letter-spacing:-.024em;line-height:1.18}
 @media screen {
   :root{--bg:#0b1922;--sky:var(--bg);--ink:#f8f5eb;--panel:#132630;--muted:#bbcad1;--accent:#afd9dd;--line:#31434e;--rule:var(--line);--blue:var(--accent)}
   body{background:radial-gradient(ellipse 55% 38rem at 50% -12rem,#19354280,transparent),var(--bg);font-kerning:normal}
@@ -190,57 +186,57 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
   header:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,#385360 14%,#577785 50%,#385360 86%,transparent)}
   header .brand{gap:1rem}
   header .brand-copy{display:grid;gap:.28rem}
-  header .brand-copy>span[lang=ar]{font-size:2.18rem;line-height:1.38;padding-block:0 .09em}
+  header .brand-copy>span[lang=ar]{font-size:1.58rem;line-height:1.42;padding-block:0 .09em}
   header .brand-latin{font:480 .6rem/1.25 var(--type);letter-spacing:.42em;gap:.78rem}
   header .brand-latin:before,header .brand-latin:after{background:#699199}
   header .brand img{width:4.1rem;height:4.1rem}
-  header nav a,.header nav a,html[lang=en] .header nav a{font-weight:420;letter-spacing:0}
+  header nav a,.header nav a,html[lang=en] .header nav a{font-weight:400;letter-spacing:0}
   header nav a[aria-current]:after{height:1px;background:var(--accent)}
-  .kicker,.label{gap:.85rem;color:var(--accent);font-size:.83rem;line-height:1.72;font-weight:460;margin-bottom:.85rem}
+  .kicker,.label{gap:.85rem;color:var(--accent);font-size:.83rem;line-height:1.72;font-weight:400;margin-bottom:.85rem}
   .kicker:before,.label:before{width:2.65rem;min-width:2.65rem;height:.57rem;flex:none;background:currentColor;clip-path:polygon(0 44%,78% 44%,88% 6%,100% 50%,88% 94%,78% 56%,0 56%)}
   [dir=rtl] .kicker:before,[dir=rtl] .label:before{transform:scaleX(-1)}
   html[lang=en] :is(.kicker,.label){font-size:.69rem;letter-spacing:.115em;line-height:1.85;text-transform:uppercase}
   .tribute,.hero{padding-block:clamp(2.1rem,4vw,4rem)}
   .vision-copy,.hero-copy,.royal-portrait,figure,article .copy,section,nav{min-width:0}
   .royal-caption{font-size:.73rem;line-height:1.8;color:var(--muted);padding:.75rem 0 0;text-wrap:pretty}
-  html[dir=rtl] #tribute-title{font-size:clamp(2.4rem,4.15vw,3.6rem);line-height:1.42;margin-bottom:0}
-  html[lang=en] #tribute-title{font-size:clamp(2.45rem,4.35vw,3.95rem);font-weight:485;line-height:1.04;letter-spacing:-.028em;margin:.9rem 0 .65rem}
+  html[dir=rtl] #tribute-title{font-size:clamp(2rem,3.5vw,3.1rem);line-height:1.42;margin-bottom:0}
+  html[lang=en] #tribute-title{font-size:clamp(2.15rem,3.85vw,3.4rem);font-weight:600;line-height:1.13;letter-spacing:-.028em;margin:.9rem 0 .65rem}
   .tribute .muted{color:var(--muted);font-size:.95rem;line-height:1.8}
   .tribute .poem{position:relative;margin:1.55rem 0 1rem;padding:1rem 0}
   .tribute .poem:after, #khatwa .poem:after{content:"";display:block;background:var(--bg);border:1px solid #76959c;position:absolute;bottom:-.27rem;left:50%;width:.42rem;height:.42rem;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 0 .32rem var(--bg)}
-  .tribute .poem:lang(ar) .verse{font-size:clamp(1.17rem,1.67vw,1.43rem);font-weight:470;line-height:1.85;gap:1.1rem;margin:.63rem 0}
+  .tribute .poem:lang(ar) .verse{font-size:clamp(1.1rem,1.57vw,1.32rem);font-weight:400;line-height:1.85;gap:1.1rem;margin:.63rem 0}
   .tribute .poem:lang(ar) .verse span+span{text-align:left}
-  .tribute .translation .verse{font-size:clamp(1.15rem,1.45vw,1.32rem);font-weight:435;line-height:1.46;margin:.7rem 0;letter-spacing:.002em}
+  .tribute .translation .verse{font-size:clamp(1.03rem,1.32vw,1.16rem);font-weight:400;line-height:1.46;margin:.7rem 0;letter-spacing:.002em}
   .tribute .translation .verse span+span{padding-inline-start:.72em}
   .poet,.copy .poet{margin:1rem 0;align-items:baseline;gap:.68rem}
-  .poet a:lang(ar),.poet [lang=ar] a,html[dir=rtl] #khatwa .poet a,#khatwa .poet:lang(ar) a{font-family:Signature,var(--arabic);font-size:1.67rem;font-weight:700;line-height:1.7;color:var(--ink)}
-  .poet>span:first-child{font-size:.8rem;font-weight:435}
+  .poet a:lang(ar),.poet [lang=ar] a,html[dir=rtl] #khatwa .poet a,#khatwa .poet:lang(ar) a{font-family:var(--type);font-size:1.13rem;font-weight:600;line-height:1.7;color:var(--ink)}
+  .poet>span:first-child{font-size:.8rem;font-weight:400}
   .poet a:hover{color:var(--accent);text-decoration:none}
   .english-poem,.photo-credit{color:var(--muted);font-size:.78rem}
   .english-poem summary{padding-block:.35rem;color:var(--accent)}
-  .english-poem p{font-family:var(--roman);font-size:1.12rem;line-height:1.52}
-  .english-poem:lang(ar) p:not(.poet){font-family:var(--arabic);font-size:1.18rem}
-  .hero-copy h1:lang(ar){font-size:clamp(2.9rem,4.8vw,4.25rem);line-height:1.35;margin-bottom:.5rem}
-  html[lang=en] .hero-copy h1{font-size:clamp(2.7rem,5.1vw,4.6rem);line-height:1.04;font-weight:505;letter-spacing:-.026em;margin-block:1.25rem}
-  .hero-copy .lead{font-size:1.14rem;font-weight:450}
+  .english-poem p{font-family:var(--type);font-size:1.12rem;line-height:1.52}
+  .english-poem:lang(ar) p:not(.poet){font-family:var(--type);font-size:1.18rem}
+  .hero-copy h1:lang(ar){font-size:clamp(2.4rem,4.2vw,3.7rem);line-height:1.37;margin-bottom:.5rem}
+  html[lang=en] .hero-copy h1{font-size:clamp(2.4rem,4.45vw,3.95rem);line-height:1.13;font-weight:600;letter-spacing:-.026em;margin-block:1.25rem}
+  .hero-copy .lead{font-size:1.14rem;font-weight:400}
   .hero-copy>p:not(.kicker):not(.lead),.career p,.education p{line-height:2;max-width:57ch;color:#d2dde1}
   .intro-links,.actions,.career-links{gap:.8rem 1.05rem}
   .intro-links{font-size:.9rem}
   .hero-copy .actions,.actions,.career-links{margin-top:1.7rem}
-  .cta,.secondary{font-size:.875rem;font-weight:510;min-height:3rem;padding:.59rem 1.18rem;border-radius:1px;line-height:1.7}
+  .cta,.secondary{font-size:.875rem;font-weight:600;min-height:3rem;padding:.59rem 1.18rem;border-radius:1px;line-height:1.7}
   .cta{color:#0b1c25;background:#badfe1}.secondary{border-color:#4c6873}
   .cta:hover,.secondary:hover{background:#f4f4ea;color:var(--bg);text-decoration:none;border-color:#f4f4ea}
   :is(.highlights,.results,.gpa,.duration){font-variant-numeric:lining-nums tabular-nums}
   .highlights{padding-block:2.25rem;gap:.9rem}
-  .highlights strong,.gpa strong{font-family:var(--roman),var(--arabic);font-size:clamp(1.85rem,3.5vw,3.1rem);font-weight:550;line-height:1.28}
-  .highlights strong:lang(ar){font-family:var(--arabic);font-weight:650}
-  .highlights strong[dir=ltr]{font-family:var(--roman);font-weight:540}
+  .highlights strong,.gpa strong{font-family:var(--type);font-size:clamp(1.85rem,3.5vw,3.1rem);font-weight:600;line-height:1.28}
+  .highlights strong:lang(ar){font-family:var(--type);font-weight:600}
+  .highlights strong[dir=ltr]{font-family:var(--type);font-weight:600}
   .highlights a>br{display:none}.highlights a{display:flex;flex-direction:column;gap:.2rem}
   .highlights span{font-size:.9rem;line-height:1.8}
   .career,.programs,.examples,.contact{padding-block:3rem}
-  main>section:is(.contact,.career,.examples,.programs) h2{font-size:clamp(2.05rem,3.5vw,3.25rem);margin-bottom:1.2rem}
+  main>section:is(.contact,.career,.examples,.programs) h2{font-size:clamp(1.85rem,3.1vw,2.65rem);margin-bottom:1.2rem}
   .education{padding:1.8rem 2rem;border-inline-start:2px solid var(--accent);background:linear-gradient(135deg,#142833,#10202b)}
-  .education h3,.programs h3,.sub,.workgrid h3{line-height:1.72;font-weight:520}
+  .education h3,.programs h3,.sub,.workgrid h3{line-height:1.72;font-weight:600}
   .programs h3,.sub{margin-block:2rem .5rem}
   .course-list{column-gap:2.5rem}
   .course-list li,.results>div{padding-block:.93rem;gap:1rem;line-height:1.8}
@@ -251,19 +247,19 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
   .workgrid{gap:2.2rem;margin-top:1.6rem}.workgrid article{padding-top:1rem}
   .sample-rows div{grid-template-columns:minmax(5.8rem,28%) minmax(0,1fr);gap:.8rem;padding-block:.9rem}
   .contact{gap:1.8rem}.contact img{width:5.5rem;height:auto;border-radius:50%}
-  .contact div{min-width:0}.contact a[href^="mailto:"]{font:480 1.75rem/1.3 var(--roman);direction:ltr;display:inline-block;color:var(--accent)}
+  .contact div{min-width:0}.contact a[href^="mailto:"]{font:500 1.45rem/1.4 var(--type);direction:ltr;display:inline-block;color:var(--accent)}
   .socials{font-size:.87rem;gap:.8rem 1.15rem}
   .socials a{line-height:2.25;border-bottom:1px solid var(--line)}
   footer{font-size:.79rem;line-height:1.85;gap:1.2rem;padding-block:2rem;flex-wrap:wrap}
   footer a{color:var(--accent)}
-  .poetry #khatwa-title{font-size:clamp(2.8rem,5vw,4.3rem);margin:.42rem 0 0}
-  html[lang=en] #khatwa-title{line-height:1.08;margin:.95rem 0 .85rem;font-weight:510}
+  .poetry #khatwa-title{font-size:clamp(2.42rem,4vw,3.5rem);margin:.42rem 0 0}
+  html[lang=en] #khatwa-title{line-height:1.16;margin:.95rem 0 .85rem;font-weight:600}
   .poetry #khatwa .poem{position:relative;border-block:1px solid var(--line);margin:1.35rem 0;padding:1.3rem 0}
-  html[dir=rtl] .poetry #khatwa .poem{font-size:clamp(1.33rem,1.85vw,1.56rem);font-weight:465;line-height:1.82}
+  html[dir=rtl] .poetry #khatwa .poem{font-size:clamp(1.18rem,1.72vw,1.42rem);font-weight:400;line-height:1.82}
   .poetry #khatwa .poem p+p{margin-block-start:.73rem}
-  html[lang=en] #khatwa .poem{font-size:clamp(1.17rem,1.55vw,1.4rem);line-height:1.56;font-weight:435}
+  html[lang=en] #khatwa .poem{font-size:clamp(1.1rem,1.4vw,1.2rem);line-height:1.56;font-weight:400}
   #khatwa .caption{gap:.25rem}#khatwa .downloads{gap:.15rem 1rem}
-  #khatwa .downloads a{font-weight:420;font-size:.84rem;min-height:2.8rem;text-decoration-thickness:1px}
+  #khatwa .downloads a{font-weight:400;font-size:.84rem;min-height:2.8rem;text-decoration-thickness:1px}
   #khatwa .note{font-size:.77rem;color:var(--muted)}
   .artwork,.artwork picture{display:block;position:relative}
   .artwork{cursor:zoom-in;isolation:isolate;text-decoration:none}
@@ -274,7 +270,7 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
   .poetry .expand{bottom:auto;top:.78rem}
   .missing{min-height:97vh;display:grid;place-items:center;text-align:center}
   .missing img{width:5rem;margin:auto;filter:brightness(0) invert(.97)}
-  .missing .signature-name{font-size:2.15rem;margin:.4em 0 1em}
+  .missing .signature-name{font-size:1.56rem;margin:.4em 0 1em}
   .missing h1{font-size:clamp(2.15rem,5vw,4.5rem);margin-bottom:1.25rem}
   .missing a{color:var(--accent)}
   /* Keep line length and physical scale in proportion on large displays. */
@@ -290,7 +286,7 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
     .course-list li,.results>div{font-size:1rem}
   }
   @media (min-width:761px) and (max-width:1000px){
-    header .brand-copy>span[lang=ar]{font-size:1.7rem}
+    header .brand-copy>span[lang=ar]{font-size:1.19rem}
     header .brand img{width:3.1rem;height:3.1rem}
     header .brand{gap:.64rem}
     .header,header{gap:1rem}
@@ -306,22 +302,22 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
     .header,header{gap:1.2rem;padding-block:1.35rem .72rem}
     header .brand{gap:.84rem}
     header .brand img{width:3.48rem;height:3.48rem}
-    header .brand-copy>span[lang=ar]{font-size:clamp(1.85rem,8.4vw,2.15rem);line-height:1.4}
+    header .brand-copy>span[lang=ar]{font-size:clamp(1.22rem,5.35vw,1.55rem);line-height:1.4}
     header .brand-latin{font-size:.56rem}
     .header nav a,header nav a,html[lang=en] .header nav a{font-size:clamp(.7rem,3.2vw,.86rem);min-height:2.6rem}
     .tribute,.hero{gap:1.85rem;padding-block:1.5rem 2rem}
     .royal-caption{font-size:.69rem;line-height:1.8}
     .kicker,.label{font-size:.78rem;margin-bottom:.46rem}
     .kicker:before,.label:before{width:2rem;min-width:2rem}
-    html[dir=rtl] #tribute-title{font-size:clamp(2.06rem,9.85vw,2.92rem)}
-    html[lang=en] #tribute-title{font-size:clamp(2.2rem,10.1vw,3rem);margin:.88rem 0 .45rem}
+    html[dir=rtl] #tribute-title{font-size:clamp(1.72rem,7.98vw,2.35rem)}
+    html[lang=en] #tribute-title{font-size:clamp(1.94rem,8.7vw,2.65rem);margin:.88rem 0 .45rem}
     .tribute .muted{font-size:.86rem}
     .tribute .poem{margin:1.2rem 0 .7rem;padding:.68rem 0}
-    .tribute .poem:lang(ar) .verse{font-size:clamp(1.25rem,5.35vw,1.47rem);line-height:1.76;gap:0;margin:.65rem 0}
+    .tribute .poem:lang(ar) .verse{font-size:clamp(1.1rem,4.97vw,1.32rem);line-height:1.76;gap:0;margin:.65rem 0}
     .tribute .translation .verse{font-size:clamp(1.08rem,4.53vw,1.24rem);margin:.88rem 0;line-height:1.5}
     .tribute .translation .verse span+span{padding-inline-start:.42em}
-    .hero-copy h1:lang(ar){font-size:clamp(2.3rem,10.15vw,3.3rem)}
-    html[lang=en] .hero-copy h1{font-size:clamp(2.35rem,10.4vw,3.25rem)}
+    .hero-copy h1:lang(ar){font-size:clamp(1.95rem,8.6vw,2.7rem)}
+    html[lang=en] .hero-copy h1{font-size:clamp(1.95rem,8.62vw,2.75rem)}
     .hero-copy .lead{font-size:1rem}
     .hero-copy>p:not(.kicker):not(.lead),.career p,.education p{font-size:.96rem}
     .intro-links{gap:.75rem;font-size:.83rem;flex-wrap:wrap}
@@ -341,8 +337,8 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
     .contact img{width:4.2rem}
     .socials{gap:.56rem 1rem;font-size:.79rem}
     footer{gap:.85rem;padding-block:1.5rem;font-size:.74rem}
-    .poetry #khatwa-title{font-size:clamp(2.3rem,11.1vw,3.25rem)}
-    html[dir=rtl] .poetry #khatwa .poem{font-size:clamp(1.26rem,5.5vw,1.52rem)}
+    .poetry #khatwa-title{font-size:clamp(2rem,9.15vw,2.67rem)}
+    html[dir=rtl] .poetry #khatwa .poem{font-size:clamp(1.1rem,5vw,1.34rem)}
     .poetry #khatwa .poem p+p{margin-block-start:1.04rem}
     #khatwa .downloads a{font-size:.81rem}
     .artwork .expand{height:1.85rem;width:1.85rem;left:.65rem;bottom:.65rem}
@@ -351,7 +347,7 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
   @media(max-width:360px){
     .header nav a,header nav a,html[lang=en] .header nav a{font-size:.68rem}
     header .brand img{width:3.1rem;height:3.1rem}
-    header .brand-copy>span[lang=ar]{font-size:1.76rem}
+    header .brand-copy>span[lang=ar]{font-size:1.16rem}
     .highlights span{font-size:.72rem}
     .tribute .translation .verse{font-size:1.01rem}
   }
@@ -385,3 +381,53 @@ body, h1, h2, h3, .bio, .poem, #khatwa h2, #khatwa .opening, #khatwa .poem, .cap
 }
 
 #khatwa .downloads a{gap:.34em}#khatwa .downloads bdi{color:var(--accent);font:490 .74rem/1.6 var(--type)}.originals summary{font-size:.78rem;cursor:pointer;padding:.35rem 0}.originals{margin-bottom:.5rem}
+
+/* Native interface typography and paired hemistichs */
+:root {font-kerning:normal}
+:lang(ar):is(h1,h2,h3,.brand-copy,.poem,.verse,.poet,.lead){letter-spacing:normal}
+@media screen {
+  body{font-weight:400}
+  header .brand-copy{gap:.46rem}
+  .brand-copy>span[lang=ar],.poet>a,.poet a:lang(ar){font-weight:600}
+  .hero-copy h1,.poetry #khatwa-title,.tribute #tribute-title{font-weight:600}
+  .poet a:lang(ar),.poetry #khatwa .poet:lang(ar) a{line-height:1.66}
+  .tribute .poem:lang(ar) .verse,.poetry #khatwa .poem:lang(ar) p{font-variant-ligatures:normal;text-wrap:balance}
+  .english-poem [lang=ar] .poem p{font-family:var(--type);font-size:1.12rem}
+  .english-poem [lang=ar] .poem p span+span{text-align:center}
+  .english-poem [lang=ar] .poem p span{display:inline}
+  .english-poem [lang=ar] .poem p{text-align:center}
+  html[lang=en] .translation .verse,html[lang=en] #khatwa .poem p{line-height:1.66}
+  @media(max-width:940px){
+    html[dir=rtl] .poetry #khatwa .poem p,
+    html[dir=rtl] .poetry #khatwa .poem span,
+    html[dir=rtl] .poetry #khatwa .poem span+span{display:block;text-align:center;line-height:1.72}
+    html[dir=rtl] .poetry #khatwa .poem{padding:1.45rem 0}
+    html[dir=rtl] .poetry #khatwa .poem p+p{margin-top:1.28rem;position:relative}
+    html[dir=rtl] .poetry #khatwa .poem p+p:before,
+    .tribute .poem:lang(ar) .verse+.verse:before{content:"";position:absolute;width:1.25rem;height:1px;background:#557382;top:-.64rem;left:calc(50% - .625rem)}
+  }
+  @media(max-width:760px){
+    html[dir=rtl] .vision-copy,html[dir=rtl] .poetry .copy,html[dir=rtl] .royal-caption{text-align:center}
+    html[dir=rtl] .vision-copy .kicker,html[dir=rtl] .poetry .label{justify-content:center;gap:.68rem;font-size:.85rem;margin-bottom:.48rem}
+    html[dir=rtl] .vision-copy .kicker:before,html[dir=rtl] .poetry .label:before,
+    html[dir=rtl] .vision-copy .kicker:after,html[dir=rtl] .poetry .label:after{
+      content:"";clip-path:none;width:1.8rem;min-width:1.8rem;height:1px;background:#7da4ac
+    }
+    html[dir=rtl] #tribute-title{margin:.3rem 0;line-height:1.44}
+    html[dir=rtl] .tribute .muted{font-size:.92rem;margin-inline:auto}
+    html[dir=rtl] .tribute .poem:lang(ar){padding:1.4rem 0;margin:1.4rem auto 1.1rem}
+    html[dir=rtl] .tribute .poem:lang(ar) .verse{
+      position:relative;display:block;margin:0 auto;line-height:1.7;font-weight:400
+    }
+    html[dir=rtl] .tribute .poem:lang(ar) .verse+.verse{margin-top:1.28rem}
+    .tribute .poem:lang(ar) .verse span,.tribute .poem:lang(ar) .verse span+span{display:block;text-align:center}
+    .tribute .poet:lang(ar),html[dir=rtl] .poetry #khatwa .poet{justify-content:center;margin:1.05rem auto .8rem;gap:.5rem;flex-wrap:wrap}
+    html[dir=rtl] .tribute .poet a:lang(ar),html[dir=rtl] #khatwa .poet a{font-size:1.07rem}
+    .poet:lang(ar)>span:first-child{font-size:.87rem}
+    html[dir=rtl] .english-poem summary,html[dir=rtl] .photo-credit{font-size:.78rem;line-height:1.85}
+    .royal-caption{font-size:.74rem}
+  }
+  @media(min-width:761px) and (max-width:940px){
+    .tribute .poem:lang(ar) .verse+.verse:before{display:none}
+  }
+}
