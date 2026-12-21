@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>قصيدتان ومشهدان | محمد ناهض آل بلعوس</title>
-<meta name="description" content="جناح من سكوت ومَن تُرى فاز؟ قصيدتان لمحمد ناهض آل بلعوس مع رواية حلمه الأول وصورتين فنيّتين لمشهدين متخيّلين.">
+<title>خطوة في الضباب | قصائد محمد ناهض آل بلعوس</title>
+<meta name="description" content="ثلاث قصائد مصوّرة لمحمد ناهض آل بلعوس. خطوة في الضباب، وجناح من سكوت، ومَن تُرى فاز؟">
 <link rel="canonical" href="https://bl3os.com/poems/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#101b24">
 <meta property="og:locale" content="ar_SA">
 <meta property="og:type" content="article">
-<meta property="og:title" content="قصيدتان ومشهدان | محمد ناهض آل بلعوس">
+<meta property="og:title" content="خطوة في الضباب | قصائد محمد ناهض آل بلعوس">
 <meta property="og:url" content="https://bl3os.com/poems/">
-<meta property="og:description" content="جناح من سكوت ومَن تُرى فاز؟ قصيدتان ومشهدان من الخيال، مع رواية حلمي الأول.">
+<meta property="og:description" content="أغمضت عيني والدعاء على فمي، فإذا بمن أدعو له في الحُلم. قصيدة مصوّرة على بحر الكامل.">
+<meta property="og:image" content="https://bl3os.com/poems/khatwa.png">
+<meta property="og:image:alt" content="خطوة في الضباب، قصيدة محمد ناهض آل بلعوس ولوحة تخيّلية لمشهد الخطاب">
+<meta property="og:image:width" content="2080">
+<meta property="og:image:height" content="2600">
 <style>
 :root{color-scheme:dark;--ink:#f8f5eb;--muted:#becbd2;--blue:#a9e0f0;--rule:#374753;--sky:#101b24;--page:min(1140px,92%);--serif:"Noto Naskh Arabic","Geeza Pro","Times New Roman",serif}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--sky);font:16px/1.8 system-ui,sans-serif}
@@ -52,9 +56,24 @@ summary{color:var(--tone);cursor:pointer;font-weight:500;width:fit-content;text-
 .poem p{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:center;margin:0 0 .4em}
 footer{border-top:1px solid var(--rule);font-size:.85rem;padding:1.75rem 0 2.5rem;color:var(--muted)}
 @media(max-width:900px){.poem p{display:block;text-align:right}.poem span{display:block}.poem span+span{text-align:left}.poem p+p{margin-top:1em}}
-@media(max-width:740px){:root{--page:min(92%,540px)}header{min-height:66px;gap:12px}.identity{font-size:1.18rem;gap:7px}.identity img{width:27px;height:27px}nav{gap:12px;font-size:.85rem}nav a:nth-child(3){display:none}.intro{gap:10px;margin-bottom:1.4rem}.choices{font-size:.87rem;gap:.8rem}article{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:28px 0 38px}#baloot .copy{order:0}.copy{display:contents}figure{order:3;margin-top:21px}details{order:4;margin-top:18px}h2{margin:.32em 0 .15em}h3{margin:.5em 0 .2em;font-size:1.4rem}.bio{line-height:1.85}.poem{font-size:1.38rem}footer{gap:12px}.caption span{font-size:.8rem}}
+@media(max-width:740px){:root{--page:min(92%,540px)}header{min-height:66px;gap:12px}.identity{font-size:1.18rem;gap:7px}.identity img{width:27px;height:27px}nav{gap:12px;font-size:.85rem}header nav a:nth-child(3){display:none}.intro{gap:10px;margin-bottom:1.4rem}.choices{font-size:.87rem;gap:.8rem}article{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:28px 0 38px}#baloot .copy{order:0}.copy{display:contents}figure{order:3;margin-top:21px}details{order:4;margin-top:18px}h2{margin:.32em 0 .15em}h3{margin:.5em 0 .2em;font-size:1.4rem}.bio{line-height:1.85}.poem{font-size:1.38rem}footer{gap:12px}.caption span{font-size:.8rem}}
 @media(max-width:382px){nav a[aria-current]{display:none}.choices a+a{padding-inline-start:.7rem}.caption{font-size:.8rem}.caption span{font-size:.74rem}}
 @media print{body{color:#141e23;background:white}footer,header,nav,.choices,details,.caption a,.intro{display:none}article{display:block;break-after:page;--tone:#203945!important;border:0;padding:0}article:last-child{break-after:auto}figure{width:62%;margin:1rem auto 0}.caption{color:#273844}h2{font-size:24pt}.bio{font-size:14pt}}
+
+#khatwa .copy{min-width:0}
+#khatwa h2,#khatwa .poem,#khatwa .opening{font-family:-apple-system,BlinkMacSystemFont,"IBM Plex Sans Arabic",system-ui,sans-serif}
+#khatwa .opening{font-size:clamp(1.17rem,1.85vw,1.55rem);line-height:1.95;color:#dbe9ef}
+#khatwa .opening span{display:block}
+#khatwa .copy:has(details[open]) .opening{display:none}
+#khatwa .poem p{display:block;text-align:right;line-height:1.9}
+#khatwa .poem span{display:block}
+#khatwa .poem span+span{text-align:left}
+#khatwa .poem p+p{margin-top:1em}
+#khatwa .downloads{display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+#khatwa .downloads a{display:inline-flex;min-height:44px;align-items:center;font-size:1rem}
+nav.choices{row-gap:.55rem}
+nav.choices>a{white-space:nowrap}
+@media(max-width:740px){#khatwa .opening{display:none}#khatwa .poem{font-size:clamp(1.08rem,5.2vw,1.4rem)}#khatwa .caption{gap:2px}#khatwa .downloads{flex:1 0 100%;justify-content:space-between}nav.choices{gap:.4rem 1rem}nav.choices a+a{border:0;padding:0}}
 </style>
 </head>
 <body id="top">
@@ -63,7 +82,25 @@ footer{border-top:1px solid var(--rule);font-size:.85rem;padding:1.75rem 0 2.5re
 <nav aria-label="القائمة الرئيسية"><a href="/">الرئيسية</a><a href="/poems/" aria-current="page">القصائد</a><a href="/cv/">السيرة الذاتية</a></nav>
 </header>
 <main>
-<div class="intro"><h1>قصيدتان ومشهدان</h1><nav class="choices" aria-label="محتويات الصفحة"><a href="#janah">جناح من سكوت</a><a href="#baloot">مَن تُرى فاز؟</a></nav></div>
+<div class="intro"><h1>قصائد ومشاهد</h1><nav class="choices" aria-label="محتويات الصفحة"><a href="#khatwa">خطوة في الضباب</a><a href="#janah">جناح من سكوت</a><a href="#baloot">مَن تُرى فاز؟</a></nav></div>
+<article id="khatwa" aria-labelledby="khatwa-title">
+<div class="copy">
+<p class="label">حُلم · بحر الكامل</p>
+<h2 id="khatwa-title">خطوة في الضباب</h2>
+<p class="opening"><span>أغمضت عيني والدعاء على فمي</span> <span>فإذا بمن أدعو له في الحُلم</span></p>
+<details><summary>قراءة القصيدة كاملة بخط كبير</summary>
+<div class="poem">
+<p><span>أغمضت عيني والدعاء على فمي</span> <span>فإذا بمن أدعو له في الحُلم</span></p>
+<p><span>والحشد في ليل الضباب كأنه</span> <span>قلبٌ يُصيخ إلى نداء السِّلم</span></p>
+<p><span>ومحمّد في الناس يخطب ثابتًا</span> <span>يكسو مضاء الحزم بُرد الحِلم</span></p>
+<p><span>وخطوت نحو يمينه، والله بي</span> <span>وبما طوته جوانحي ذو عِلم</span></p>
+<p><span>ما جئت أطلب مقعدًا، بل موقفًا</span> <span>يبقى إذا انفضّت جموع الحُلم</span></p>
+</div></details></div>
+<figure>
+<a href="khatwa.png" aria-label="فتح لوحة خطوة في الضباب بالحجم الكامل"><img src="khatwa.webp" width="1280" height="1600" alt="مشهد تخيّلي مركّب لولي العهد محمد بن سلمان يخاطب الجموع، والشاعر يمشي نحو يمينه وسط الضباب، وتحته أبيات القصيدة" fetchpriority="high"></a>
+<figcaption class="caption"><span class="downloads"><a href="khatwa.png" download="خطوة_في_الضباب.png">حفظ اللوحة</a><a href="khatwa-mobile.png" download="خطوة_في_الضباب_للجوال.png">حفظ نسخة الجوال</a></span><span lang="en" dir="ltr">AI-assisted photo composite</span></figcaption>
+</figure>
+</article>
 <article id="janah" aria-labelledby="p1">
 <div class="copy">
 <p class="label">الخطاب الليليّ · بحر الكامل</p>
@@ -77,7 +114,7 @@ footer{border-top:1px solid var(--rule);font-size:.85rem;padding:1.75rem 0 2.5re
 <p><span>وَوَقَفْتُ عَنْ يُمْنَاهُ أَقْرَأُ وَجْهَهُ</span> <span>فَإِذَا الْكَلَامُ أَمَامَ عَيْنِي يُولَدُ</span></p>
 <p><span>وَأَبِي وَرَائِي صَامِتٌ وَكَأَنَّمَا</span> <span>لِي مِنْ سُكُوتِ أَبِي جَنَاحٌ يُفْرَدُ</span></p>
 </div></details></div>
-<figure><a href="janah.webp" aria-label="فتح لوحة جناح من سكوت بالحجم الكامل"><img src="janah.webp" width="1919" height="2400" alt="تركيب فنّي يتخيّل مشهد الخطاب الليلي كما روي في الحلم، وتحته قصيدة جناح من سكوت" fetchpriority="high"></a>
+<figure><a href="janah.webp" aria-label="فتح لوحة جناح من سكوت بالحجم الكامل"><img src="janah.webp" width="1919" height="2400" alt="تركيب فنّي يتخيّل مشهد الخطاب الليلي كما روي في الحلم، وتحته قصيدة جناح من سكوت" loading="lazy"></a>
 <figcaption class="caption"><a href="janah.webp" download="janah.webp">حفظ اللوحة</a><span lang="en" dir="ltr">AI-assisted photo composite</span></figcaption></figure>
 </article>
 <article id="baloot" aria-labelledby="p2">
