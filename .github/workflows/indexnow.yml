@@ -17,6 +17,7 @@ on:
       - '**/*.jpeg'
       - '**/*.png'
       - '**/*.svg'
+      - '**/*.ico'
 permissions: {}
 jobs:
   notify:
@@ -34,12 +35,23 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == push ]]; then sleep 35; fi
           public="$RUNNER_TEMP/live"
           mkdir -p "$public"
+          # The deployment runs in parallel. An older sitemap can still return 200.
+          curl -fsS --retry 3 --max-time 20 --compressed \
+            "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/sitemap.xml" \
+            -o "$RUNNER_TEMP/expected.xml"
           verify_site() {
-            for route in / /cv/ /cv/en/; do
+            for route in / /cv/ /cv/en/ /poems/; do
               dest="$public${route}index.html"
               mkdir -p "$(dirname "$dest")"
               curl -fsS --max-time 15 --compressed "https://$host$route" -o "$dest" || return 1
               grep -Fq "rel=\"canonical\" href=\"https://$host$route\"" "$dest" || return 1
+              grep -Fq 'href="/favicon.ico"' "$dest" || return 1
+              grep -Fq 'href="/favicon-96x96.png"' "$dest" || return 1
+              if [[ "$route" == /poems/ ]]; then
+                grep -Fq 'id="khatwa"' "$dest" || return 1
+                grep -Fq 'application/ld+json' "$dest" || return 1
+                continue
+              fi
               grep -Fq '/assets/mohammed-original.webp' "$dest" || return 1
               grep -Fq 'Al-Bl3os' "$dest" || return 1
               if [[ "$route" == / ]]; then
@@ -51,11 +63,14 @@ jobs:
               fi
             done
             curl -fsS --max-time 20 --compressed "https://$host/sitemap.xml" -o "$RUNNER_TEMP/site.xml" || return 1
+            cmp -s "$RUNNER_TEMP/expected.xml" "$RUNNER_TEMP/site.xml" || return 1
             grep -Fq 'https://bl3os.com/cv/en/' "$RUNNER_TEMP/site.xml" || return 1
-            for path in favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
+            for path in favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
               mkdir -p "$(dirname "$public/$path")"
               curl -fsS --max-time 20 --compressed "https://$host/$path" -o "$public/$path" || return 1
             done
+            [[ "$(file -b --mime-type "$public/favicon-96x96.png")" == image/png ]] || return 1
+            [[ "$(od -An -tx1 -N4 "$public/favicon.ico" | tr -d ' ')" == 00000100 ]] || return 1
             cmp -s "$public/favicon.svg" "$public/salihiyah/mark.svg" || return 1
             cmp -s "$public/apple-touch-icon.png" "$public/salihiyah/touch.png" || return 1
             for img in "$public"/assets/*.webp; do
@@ -63,11 +78,11 @@ jobs:
             done
           }
           for attempt in {1..10}; do
-            if verify_site; then echo 'Verified live HTML, canonical URLs, four verses, 31 training entries per CV, sample sections, WebP files and matching icons.'; break; fi
+            if verify_site; then echo 'Verified deployed sitemap, poems, ICO and PNG favicons, live HTML, canonical URLs, four verses, 31 training entries per CV, sample sections, WebP files and matching icons.'; break; fi
             [[ "$attempt" -lt 10 ]] || exit 1
             sleep 15
           done
-          for route in / /cv/ /cv/en/; do
+          for route in / /cv/ /cv/en/ /poems/; do
             curl -fsS --max-time 20 --compressed -o /dev/null -w "HTML $route HTTP %{http_code} TTFB=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download}\n" "https://$host$route" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           live_key="$(curl -fsS --max-time 25 "$key_url" | tr -d '\r\n')"
@@ -82,7 +97,7 @@ jobs:
               sys.exit('Missing homepage in live sitemap')
           for path in ('mark.svg', 'touch.png'):
               urls['https://bl3os.com/salihiyah/' + path] = None
-          for path in ('favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','m-icon.svg','assets/crown-prince-720.webp'):
+          for path in ('favicon.ico','favicon-96x96.png','favicon.svg','apple-touch-icon.png','icon-192.png','icon-512.png','m-icon.svg','assets/crown-prince-720.webp'):
               urls['https://bl3os.com/' + path] = None
           for url in urls:
               parts = urlsplit(url)
