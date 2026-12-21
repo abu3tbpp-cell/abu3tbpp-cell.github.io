@@ -1,4 +1,4 @@
-name: Check typography and 8K viewer
+name: Check native type and poem alignment
 on:
   push:
     branches: ['qa/al-bl3os-type-20261221']

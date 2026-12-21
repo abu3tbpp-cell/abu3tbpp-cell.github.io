@@ -33,7 +33,7 @@ fs.mkdirSync(out,{recursive:true});
     const namesByline=bylines.map(e=>e.textContent.trim());
     if(bylines.length!==({home:1,cv:0,en:0,poems:1,homeen:2,poemsen:1}[key])||bylines.length&&(!namesByline.includes('الشاعر محمد ناهض آل بلعوس')||!visible(bylines[0])))issues.push('wrong or hidden poet');
     if(key==='homeen'&&!namesByline.includes('Poet Mohammed Nahed Al Balous'))issues.push('wrong English byline');
-    if(![...document.fonts].some(f=>f.family.includes('Alexandria')&&f.status==='loaded'))issues.push('missing Alexandria');
+    if(![...document.fonts].some(f=>f.family.includes('IBM Plex Sans Arabic')&&f.status==='loaded'))issues.push('missing local sans fallback');
     if(!all('header .brand img')[0].naturalWidth)issues.push('missing mark');
     const  warnings=[],nav=all('header nav a'),live=nav.filter(visible),names=live.map(e=>e.innerText);
     const doc=document.documentElement,flow=doc.scrollWidth-doc.clientWidth;
@@ -67,17 +67,23 @@ fs.mkdirSync(out,{recursive:true});
     }
     for(const img of all('img').filter(visible))if(!img.naturalWidth&&img.loading!=='lazy')issues.push('img '+img.getAttribute('src'));
     const fonts=[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family);
-    if(!fonts.includes('Signature')||!fonts.includes(english?'Newsreader':'Naskh'))issues.push('font issue '+fonts.join());
+    if(!getComputedStyle(document.body).fontFamily.includes('-apple-system'))issues.push('platform preference '+getComputedStyle(document.body).fontFamily);
+    if(visible(all('h1')[0])&&all('.poet a,.verse span,#khatwa .poem span,header .brand-copy span[lang=ar],h1,#tribute-title').some(e=>!getComputedStyle(e).fontFamily.includes('apple-system')))issues.push('inconsistent type');
+    if(width<=760&&!english)for(const line of all('.verse span,#khatwa .poem p span')){
+       if(getComputedStyle(line).textAlign!=='center')issues.push('alignment');
+       if(textRows(line)>1)warnings.push('line wrapped '+line.textContent)
+    }
+    if(width<=760&&key==='home'&&textRows(all('#tribute-title')[0])>1)warnings.push('hero title wrap');
     if(width<=760&&all('.artwork img').some(i=>i.currentSrc.includes('-8k.')))issues.push('excess mobile size');
     const brand=document.querySelector('header a');
     return {key,width,flow,nav:names,rows,verse,courses,issues,warnings,fonts,headerH:Math.round(rect(document.querySelector('header')).height),brandFont:getComputedStyle(brand).fontFamily};
    },{key,width});
-   if(width===390||width===1280||width===1920&&key==='home')await p.screenshot({path:path.join(out,key+'-'+width+'.png'),animations:'disabled'});
-   if(width===390&&key==='home'){
+   if(width===390||width===1280||width===1920&&key==='home'||width===320&&!key.endsWith('en'))await p.screenshot({path:path.join(out,key+'-'+width+'.png'),animations:'disabled'});
+   if([320,390,430].includes(width)&&key==='home'){
     const h=await p.locator('h1').evaluate(e=>Math.ceil(e.getBoundingClientRect().bottom)+80);
     await p.setViewportSize({width,height:Math.max(h,1350)});
     await p.evaluate(()=>document.fonts.ready);
-    await p.screenshot({path:path.join(out,'home-390-tall.png'),animations:'disabled'});
+    await p.screenshot({path:path.join(out,'home-'+width+'-tall.png'),animations:'disabled'});
    }
    if(key.startsWith('poems')||key==='homeen') {
     const overflow=await p.evaluate(()=>{for(let d of document.querySelectorAll('details'))d.open=true; return document.documentElement.scrollWidth>innerWidth+1});

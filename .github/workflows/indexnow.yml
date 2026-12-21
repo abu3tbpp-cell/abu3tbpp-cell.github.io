@@ -49,7 +49,7 @@ jobs:
               grep -Fq 'href="/favicon-96x96.png"' "$dest" || return 1
               grep -Fq '/assets/viewer.js' "$dest" || return 1
               grep -Fq 'class="artwork"' "$dest" || return 1
-              grep -Fq '/assets/identity.css?v=5' "$dest" || return 1
+              grep -Fq '/assets/identity.css?v=6' "$dest" || return 1
               if [[ "$route" == /poems/* ]]; then
                 if grep -Eq 'janah|baloot' "$dest"; then return 1; fi
                 grep -Fq 'id="khatwa"' "$dest" || return 1
@@ -73,10 +73,12 @@ jobs:
               status="$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "https://$host/$path")" || return 1
               [[ "$status" == 404 || "$status" == 410 ]] || return 1
             done
-            for path in assets/viewer.js assets/fonts/ruqaa-signature.woff2 assets/fonts/naskh.woff2 assets/fonts/newsreader-display.woff2 assets/crown-prince-1600.webp assets/crown-prince-2400.webp assets/crown-prince-3840.webp assets/crown-prince-8k.webp assets/mohammed-1920.webp assets/mohammed-3840.webp assets/mohammed-8k.webp poems/khatwa-2080.webp poems/khatwa-3072.webp poems/khatwa-8k.webp poems/khatwa-mobile-8k.webp assets/identity.css assets/alexandria-ar-latin.woff2 favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
+            for path in assets/viewer.js assets/fonts/plex-400.woff2 assets/fonts/plex-600.woff2 assets/crown-prince-1600.webp assets/crown-prince-2400.webp assets/crown-prince-3840.webp assets/crown-prince-8k.webp assets/mohammed-1920.webp assets/mohammed-3840.webp assets/mohammed-8k.webp poems/khatwa-2080.webp poems/khatwa-3072.webp poems/khatwa-8k.webp poems/khatwa-mobile-8k.webp assets/identity.css favicon.ico favicon-96x96.png favicon.svg salihiyah/mark.svg apple-touch-icon.png salihiyah/touch.png assets/crown-prince-720.webp assets/crown-prince-1170.webp assets/mohammed-original.webp; do
               mkdir -p "$(dirname "$public/$path")"
               curl -fsS --max-time 20 --compressed "https://$host/$path" -o "$public/$path" || return 1
             done
+            grep -Fq -- '-apple-system' "$public/assets/identity.css" || return 1
+            grep -Fq 'plex-400.woff2' "$public/assets/identity.css" || return 1
             [[ "$(file -b --mime-type "$public/favicon-96x96.png")" == image/png ]] || return 1
             [[ "$(od -An -tx1 -N4 "$public/favicon.ico" | tr -d ' ')" == 00000100 ]] || return 1
             cmp -s "$public/favicon.svg" "$public/salihiyah/mark.svg" || return 1
