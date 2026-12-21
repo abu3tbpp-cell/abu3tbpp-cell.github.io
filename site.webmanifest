@@ -1,20 +1,20 @@
 {
-  "name": "محمد ناهض آل بلعوس",
-  "short_name": "BL3OS",
+  "name": "محمد ناهض صالح آل بلعوس | Al-Bl3os",
+  "short_name": "Al-Bl3os",
   "lang": "ar-SA",
   "dir": "rtl",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#082f26",
-  "theme_color": "#082f26",
+  "background_color": "#11191f",
+  "theme_color": "#17232c",
   "icons": [
     {
-      "src": "/salihiyah/mark.svg?v=dira2",
+      "src": "/salihiyah/mark.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     },
     {
-      "src": "/salihiyah/touch.png?v=dira2",
+      "src": "/salihiyah/touch.png",
       "sizes": "180x180",
       "type": "image/png"
     }

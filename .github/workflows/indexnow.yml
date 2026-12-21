@@ -37,7 +37,7 @@ jobs:
           import sys, xml.etree.ElementTree as ET
           from urllib.parse import urlsplit
           urls = dict.fromkeys((n.text or '').strip() for n in ET.parse(sys.argv[1]).iterfind('.//{*}loc'))
-          if 'https://bl3os.com/assets/kafd-hero.webp' not in urls:
+          if 'https://bl3os.com/cv/' not in urls:
               sys.exit('Updated sitemap not deployed yet')
           if 'https://bl3os.com/' not in urls:
               sys.exit('Missing homepage in live sitemap')
