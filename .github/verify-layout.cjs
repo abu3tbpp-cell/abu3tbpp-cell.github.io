@@ -1,7 +1,7 @@
 const path=require('node:path'),fs=require('node:fs'),{chromium}=require('playwright-core');
 const root=path.resolve(__dirname,'..');
 const pages={home:'/',cv:'/cv/',en:'/cv/en/',poems:'/poems/'};
-const widths=(process.env.WIDTHS||'320,360,390,430,610,640,755,768,820,980,1001,1024,1280,1500').split(',').map(Number);
+const widths=(process.env.WIDTHS||'320,375,390,414,761,820,1024,1170,1280,1440').split(',').map(Number);
 const out=path.join(__dirname,process.env.SHOTS||'shots');
 fs.mkdirSync(out,{recursive:true});
 (async()=>{
@@ -21,7 +21,7 @@ fs.mkdirSync(out,{recursive:true});
   p.on('pageerror',e=>network.add(e.message));
   p.on('response',r=>{if(r.status()>=400)network.add(r.status()+' '+r.url())});
   for(const width of widths){
-   const height=width===390?844:width===320?700:width===768?1024:900;
+   const height=width===390?930:width===320?710:width===768?1024:1310;
    await p.setViewportSize({width,height});
    await p.goto('https://bl3os.com'+pages[key],{waitUntil:'load'});
    await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.loading!=='lazy').map(i=>i.decode().catch(()=>{})));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
@@ -33,6 +33,7 @@ fs.mkdirSync(out,{recursive:true});
     if(![...document.fonts].some(f=>f.family.includes('Alexandria')&&f.status==='loaded'))issues.push('missing Alexandria');
     if(!all('header .brand img')[0].naturalWidth)issues.push('missing mark');
     const  warnings=[],nav=all('header nav a'),live=nav.filter(visible),names=live.map(e=>e.innerText);
+    if(document.querySelectorAll('header').length!==1||document.querySelectorAll('header .brand').length!==1)issues.push("repeated masthead");
     const doc=document.documentElement,flow=doc.scrollWidth-doc.clientWidth;
     if(flow>1)issues.push('page overflow '+flow);
     const over=all('body *').filter(e=>visible(e)&&!e.closest('.skip')&&(rect(e).left < -1 || rect(e).right>width+1 || (e.clientWidth>0 && e.scrollWidth-e.clientWidth>2 && getComputedStyle(e).display!=='inline'))).map(label);
@@ -82,7 +83,14 @@ fs.mkdirSync(out,{recursive:true});
   if(key==='home') {
     await p.setViewportSize({width:1280,height:900});
     await p.evaluate(()=>document.fonts.ready);
-    const buffer=await p.locator('header .brand').screenshot();
+    await p.goto("https://bl3os.com/");
+    await p.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
+    console.log("Header check",await p.evaluate(()=>[document.querySelectorAll("header").length,document.querySelector("#vision").nextElementSibling.id,document.elementFromPoint(innerWidth/2,850).closest("section")?.id]));
+    const cdp=await ctx.newCDPSession(p);
+    await cdp.send("Emulation.setDeviceMetricsOverride",{mobile:false,width:1440,height:1180,deviceScaleFactor:4});
+    await p.evaluate(()=>document.fonts.ready);
+    const b=await p.locator('header .brand').boundingBox();
+    const buffer=await p.screenshot({clip:{x:Math.floor(b.x-31),y:1,width:Math.ceil(b.width+62),height:108}});
     fs.writeFileSync(path.join(out,'wordmark.png'),buffer);
     console.log('Wordmark rendered:',buffer.length,'bytes');
   }
