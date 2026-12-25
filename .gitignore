@@ -11,13 +11,17 @@ bl3os-executive/
 .admin/
 .internal/
 
-# Secrets and local credentials
+# Secrets and local credentials (values / dumps — not source modules)
 .env
 .env.*
 *.pem
 *.key
-*credentials*
-*secret*
+*.credentials.json
+*.secret.json
+secrets.env
+!**/secrets-store.js
+!**/api/config/credentials/**
+!**/migrations/*_app_secrets.sql
 
 # Local OS / editor junk
 .DS_Store
